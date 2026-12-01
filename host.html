@@ -237,13 +237,13 @@ function loadEventsAdmin(force) {
 const fmtTs = iso => iso ? new Date(iso).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
 const fmtDay = iso => iso ? String(iso).split('-').reverse().join('.') : '—';
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-const TYPE_LBL = { tisch: 'Tisch', reservation: 'Tisch', kino: 'Kino-Night', workshop: 'Workshop', kidscamp: 'Kidscamp', geburtstag: 'Geburtstag', event: 'Event', warteliste: 'Warteliste', membership: 'Membership', geschenk: 'Geschenk', intern: 'Termin', 'keramik-privat': 'Privat-Session', halloween: 'Halloween Party', monetkids: 'Monet Kids', monetadults: 'Monet Adults' };
+const TYPE_LBL = { tisch: 'Tisch', reservation: 'Tisch', kino: 'Kino-Night', workshop: 'Workshop', kidscamp: 'Kidscamp', geburtstag: 'Geburtstag', event: 'Event', warteliste: 'Warteliste', membership: 'Membership', geschenk: 'Geschenk', intern: 'Termin', 'keramik-privat': 'Privat-Session', halloween: 'Halloween Party', monetkids: 'Monet Kids', monetadults: 'Monet Adults', matissekids: 'Matisse Kids', matisseadults: 'Matisse Adults' };
 const typeLbl = t => TYPE_LBL[t] || (t ? t.charAt(0).toUpperCase() + t.slice(1) : '—');
 const STATUS_CLS = s => s === 'neu' ? 'neu' : (s === 'bestätigt' || s === 'gewonnen') ? 'ok' : '';
 const STATUS_LBL = { neu: 'Anfrage', 'bestätigt': 'bestätigt', gewonnen: 'bestätigt', abgelehnt: 'abgelehnt', storniert: 'storniert', verloren: 'storniert', archiviert: 'archiviert' };
 
 /* Kurse, Events, Kidscamp und Geburtstag zählen erst mit Zahlungseingang (14.10.2026) */
-const ZAHLPFLICHT = ['geburtstag', 'halloween', 'kidscamp', 'kinokeramik', 'monetadults', 'monetkids', 'pilates', 'event'];
+const ZAHLPFLICHT = ['geburtstag', 'halloween', 'kidscamp', 'kinokeramik', 'monetadults', 'monetkids', 'matisseadults', 'matissekids', 'pilates', 'event'];
 const istBezahlt = x => x.paid == 1 || x.paid === true;
 const zahlungOffen = b => ZAHLPFLICHT.includes(b.type) && !istBezahlt(b) && !['storniert', 'abgelehnt', 'verloren'].includes(b.status);
 function getData() {
