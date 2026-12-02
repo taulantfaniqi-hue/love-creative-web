@@ -45,6 +45,23 @@
 .ma-lekt label:has(input:checked){border-color:#a62745;background:#faeef1}
 @media (prefers-reduced-motion: reduce){.ma-float{animation:none}}
 @media (max-width:900px){.ma-float,.ma-tupf{display:none}}
+/* LOVE homepage card palette, scoped to the adult course. */
+.matisseA #angebot,.matisseA #buchen{background:var(--cream)}
+.matisseA #angebot .eyebrow,.matisseA #angebot .sect-title,.matisseA #buchen .sect-title,
+.matisseA #angebot .card h3,.matisseA #buchen .anm-block h3{color:var(--green)}
+.matisseA #angebot .sect-lead a{color:var(--green)}
+.matisseA #angebot .grid-3{grid-template-columns:minmax(0,1fr)}
+.matisseA #angebot .card,.matisseA #buchen .anm-block{background:var(--mimi);border:0;border-radius:24px;min-width:0}
+.matisseA #angebot .card,.matisseA #buchen .anm-block{padding:clamp(1rem,4vw,1.55rem)}
+.matisseA #angebot .card li,.matisseA #angebot .card p{color:var(--green)}
+.matisseA #buchen .panel{border:1px solid var(--line-soft);border-radius:24px;background:var(--warmwhite);box-shadow:none}
+.matisseA #buchen .panel-body{padding:clamp(.85rem,3.5vw,1.6rem)}
+.matisseA #buchen .sect-title::after{content:none}
+.matisseA #buchen .anm-block h3::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--rose);display:inline-block;vertical-align:.04em;margin-right:.55rem}
+.matisseA #buchen .anm-opt{background:var(--celadon);border-radius:20px}
+.matisseA #buchen .anm-sum{background:var(--mimi);border-radius:24px;color:var(--green)}
+.matisseA .ma-lekt label{background:var(--warmwhite);border:1px solid var(--line-soft);border-radius:999px;color:var(--green)}
+.matisseA .ma-lekt label:has(input:checked){background:var(--celadon);border-color:var(--green)}
 </style>
 <script>
 window.LOVE_TITLES = { de: 'Henri Matisse Adults — Malkurs für Erwachsene — LOVE Creative Café, Au ZH', en: 'Henri Matisse Adults — painting course for adults — LOVE Creative Café, Au ZH' };
