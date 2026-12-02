@@ -164,13 +164,13 @@ if (!SHOW_LAUNCHER) launcher.style.display = 'none';
 /* ═══════════ Render ═══════════ */
 function fmtDate(iso) {
   const x = tw();
-  const d = new Date(iso + 'T12:00:00');
+  const d = new Date(iso + 'T12:00:00Z');
   const locale = LoveSite.lang() === 'en' ? 'en-GB' : 'de-CH';
-  const dayMonth = d.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
-  const diff = Math.round((d - new Date(LoveSite.todayISO() + 'T12:00:00')) / 864e5);
+  const dayMonth = d.toLocaleDateString(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const diff = Math.round((d - new Date(LoveSite.todayISO() + 'T12:00:00Z')) / 864e5);
   if (diff === 0) return `${x.today}, ${dayMonth}`;
   if (diff === 1) return `${x.tomorrow}, ${dayMonth}`;
-  return `${d.toLocaleDateString(locale, { weekday: 'long' })}, ${dayMonth}`;
+  return `${d.toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' })}, ${dayMonth}`;
 }
 /* Schliesstage aus dem Google-Kalender (via Cloud-API) — z. B. Ferien,
    die in SumUp/Google gepflegt werden, verschwinden aus der Datumsauswahl. */
@@ -181,8 +181,8 @@ function loadClosures() {
     if (!r.ok || !Array.isArray(r.closures)) return;
     r.closures.forEach(c => {
       if (!/geschlossen|closed|ferien|feiertag|holiday|betriebsferien/i.test(c.title || '')) return;
-      let d = new Date((c.start || '') + 'T12:00:00');
-      const end = new Date((c.end || c.start || '') + 'T12:00:00');
+      let d = new Date((c.start || '') + 'T12:00:00Z');
+      const end = new Date((c.end || c.start || '') + 'T12:00:00Z');
       if (isNaN(d) || isNaN(end)) return;
       for (let i = 0; d < end && i < 60; i++, d = new Date(d.getTime() + 864e5)) {
         closedDays.add(d.toISOString().slice(0, 10));
@@ -199,17 +199,12 @@ const HORIZON_DAYS = 60; // so weit im Voraus kann online reserviert werden
    ab 6 Personen buchbar — mit vorbezahlter Servicegebühr. */
 const isPriv = iso => !!iso && !T.isHoliday(iso) && !closedDays.has(iso) && !T.isOpen(iso);
 /* Hat dieses Fenster heute schon begonnen? Dann nicht mehr anbieten. */
-function vorbei(iso, slot) {
-  if (iso !== LoveSite.todayISO()) return false;
-  const m = String(slot || '').match(/^(\d{1,2}):(\d{2})/); if (!m) return false;
-  const jetzt = new Date();
-  return +m[1] * 60 + +m[2] <= jetzt.getHours() * 60 + jetzt.getMinutes();
-}
+const vorbei = LoveSite.slotAlreadyStarted;
 const fensterFuer = iso => (T.isHoliday(iso) || closedDays.has(iso) ? [] : isPriv(iso) ? T.PRIVAT_SLOTS : T.slotsFor(iso));
 const heuteVorbei = iso => iso === LoveSite.todayISO() && fensterFuer(iso).every(s => vorbei(iso, s));
 function dateOptions() {
   const out = [];
-  const base = new Date(LoveSite.todayISO() + 'T12:00:00');
+  const base = new Date(LoveSite.todayISO() + 'T12:00:00Z');
   for (let i = 0; i < HORIZON_DAYS; i++) {
     const d = new Date(base.getTime() + i * 864e5);
     const iso = d.toISOString().slice(0, 10);
@@ -307,15 +302,15 @@ function renderDates() {
 }
 function renderCal() {
   const x = tw();
-  if (!calMonth) { const d = new Date(state.date + 'T12:00:00'); calMonth = new Date(d.getFullYear(), d.getMonth(), 1, 12); }
-  const y = calMonth.getFullYear(), m = calMonth.getMonth();
-  const first = new Date(y, m, 1, 12);
-  const startCol = (first.getDay() + 6) % 7; // Montag = 0
-  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  if (!calMonth) { const d = new Date(state.date + 'T12:00:00Z'); calMonth = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1, 12)); }
+  const y = calMonth.getUTCFullYear(), m = calMonth.getUTCMonth();
+  const first = new Date(Date.UTC(y, m, 1, 12));
+  const startCol = (first.getUTCDay() + 6) % 7; // Montag = 0
+  const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   const todayIso = LoveSite.todayISO();
-  const maxIso = new Date(new Date(todayIso + 'T12:00:00').getTime() + (HORIZON_DAYS - 1) * 864e5).toISOString().slice(0, 10);
-  const canPrev = new Date(y, m, daysInMonth, 12).toISOString().slice(0, 10) >= todayIso && (y > new Date().getFullYear() || m > new Date().getMonth());
-  const canNext = new Date(y, m + 1, 1, 12).toISOString().slice(0, 10) <= maxIso;
+  const maxIso = new Date(new Date(todayIso + 'T12:00:00Z').getTime() + (HORIZON_DAYS - 1) * 864e5).toISOString().slice(0, 10);
+  const canPrev = first.toISOString().slice(0, 7) > todayIso.slice(0, 7);
+  const canNext = new Date(Date.UTC(y, m + 1, 1, 12)).toISOString().slice(0, 10) <= maxIso;
   let cells = '';
   for (let i = 0; i < startCol; i++) cells += '<span class="lw-cal-day lw-cal-empty"></span>';
   for (let day = 1; day <= daysInMonth; day++) {
@@ -333,8 +328,8 @@ function renderCal() {
       ${x.weekdays.map(w => `<span class="lw-cal-wd">${w}</span>`).join('')}
       ${cells}
     </div>`;
-  $('lwCalPrev').addEventListener('click', e => { e.stopPropagation(); calMonth = new Date(y, m - 1, 1, 12); renderCal(); });
-  $('lwCalNext').addEventListener('click', e => { e.stopPropagation(); calMonth = new Date(y, m + 1, 1, 12); renderCal(); });
+  $('lwCalPrev').addEventListener('click', e => { e.stopPropagation(); calMonth = new Date(Date.UTC(y, m - 1, 1, 12)); renderCal(); });
+  $('lwCalNext').addEventListener('click', e => { e.stopPropagation(); calMonth = new Date(Date.UTC(y, m + 1, 1, 12)); renderCal(); });
   $('lwCal').querySelectorAll('.lw-cal-day[data-iso]').forEach(btn => btn.addEventListener('click', () => {
     state.date = btn.dataset.iso;
     toggleCal(false);

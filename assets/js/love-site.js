@@ -329,7 +329,21 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 /* ═══════════ Helfer ═══════════ */
 const validEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s).trim());
-const todayISO = () => new Date().toISOString().slice(0, 10);
+// Bookings use the studio's wall clock, never UTC or the visitor's timezone.
+const zurichFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+function zurichClock(now = new Date()) {
+  const p = Object.fromEntries(zurichFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
+}
+const todayISO = () => zurichClock().date;
+function slotAlreadyStarted(iso, slot, now) {
+  const { date, minutes } = zurichClock(now);
+  const start = String(slot || '').match(/^(\d{1,2}):(\d{2})/);
+  return iso < date || (iso === date && !!start && Number(start[1]) * 60 + Number(start[2]) <= minutes);
+}
 const chf = n => 'CHF ' + (Number(n) || 0).toLocaleString('de-CH').replace(/,/g, "'");
 const y = document.getElementById('year'); if (y) y.textContent = new Date().getFullYear();
 
@@ -354,7 +368,7 @@ const y = document.getElementById('year'); if (y) y.textContent = new Date().get
   document.addEventListener('love:lang', setLbl);
 })();
 
-window.LoveSite = { t, applyLang, lang: () => lang, validEmail, todayISO, chf };
+window.LoveSite = { t, applyLang, lang: () => lang, validEmail, todayISO, slotAlreadyStarted, chf };
 })();
 
 

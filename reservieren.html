@@ -262,7 +262,7 @@ window.LOVE_EN = {
 <script src="assets/js/love-cloud.js?v=68e002bf"></script>
 <script src="assets/js/love-account.js?v=d3e7e9a8"></script>
 <script src="assets/js/love-pay.js?v=952827f5"></script>
-<script src="assets/js/love-widget.js?v=0efa0c46"></script>
+<script src="assets/js/love-widget.js?v=7bc32768"></script>
 <script src="assets/js/love-special-request.js?v=e579de9a"></script>
 <script>
 (() => {
@@ -312,8 +312,7 @@ function drawSlots() {
     return;
   }
   /* Heute bereits begonnene Fenster sind nicht mehr wählbar */
-  const jetztMin = new Date().getHours() * 60 + new Date().getMinutes();
-  const vorbei = s => d === todayISO() && (+s.slice(0, 2) * 60 + +s.slice(3, 5)) <= jetztMin;
+  const vorbei = s => LoveSite.slotAlreadyStarted(d, s);
   if (slot && (!offen.includes(slot) || vorbei(slot))) slot = '';   // Fenster gibt es an diesem Tag nicht (mehr)
   slotGrid.innerHTML = offen.map(s => {
     const kino = T.isKinoSlot(d, s);
@@ -351,7 +350,7 @@ $('#resForm').addEventListener('submit', e => {
   const name = $('#rName').value.trim(), email = $('#rEmail').value.trim();
   const persons = Number($('#rPersons').value), date = $('#rDate').value;
   if (!date) { err.textContent = t('err.date'); return; }
-  if (T.isHoliday(date) || !T.slotsFor(date).includes(slot)) { err.textContent = LoveSite.lang() === 'en' ? 'This date or time is not available — please choose another.' : 'Dieses Datum oder Zeitfenster ist nicht verfügbar — bitte wähle ein anderes.'; return; }
+  if (T.isHoliday(date) || !T.slotsFor(date).includes(slot) || LoveSite.slotAlreadyStarted(date, slot)) { err.textContent = LoveSite.lang() === 'en' ? 'This date or time is not available — please choose another.' : 'Dieses Datum oder Zeitfenster ist nicht verfügbar — bitte wähle ein anderes.'; return; }
   if (!slot) { err.textContent = t('err.slot'); return; }
   if (!persons || persons > 10) { err.textContent = t('err.persons'); return; }
   if (!name || !validEmail(email)) { err.textContent = t('err.required'); return; }
