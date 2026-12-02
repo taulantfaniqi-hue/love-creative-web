@@ -14,42 +14,53 @@
 <link rel="stylesheet" href="assets/css/love-widget.css?v=ae429c92">
 <link rel="stylesheet" href="assets/css/love-account.css?v=821343eb">
 <style>
-/* ═══ ✂️ Matisse-Kids-Look — bunte Scherenschnitt-Farben: Gelb, Blau, Koralle, Jade ═══ */
-.matisseK .page-hero{position:relative;overflow:hidden;background:
-  radial-gradient(520px 300px at 10% 15%, rgba(246,201,66,.45) 0%, rgba(246,201,66,0) 70%),
-  radial-gradient(480px 280px at 86% 18%, rgba(66,110,210,.35) 0%, rgba(66,110,210,0) 70%),
-  radial-gradient(540px 320px at 72% 95%, rgba(240,120,120,.4) 0%, rgba(240,120,120,0) 70%),
-  radial-gradient(420px 260px at 22% 92%, rgba(80,180,150,.4) 0%, rgba(80,180,150,0) 70%),
-  linear-gradient(160deg, #fdf6ea 0%, #faeedd 55%, #f7e7d3 100%)}
-.matisseK .page-hero .eyebrow{color:#2f55b8}
-.matisseK .page-hero h1{font-family:'Caveat',cursive;font-weight:700;color:#23418f;letter-spacing:.01em;line-height:.95;font-size:clamp(3rem,2.2rem + 3.8vw,5rem);text-shadow:0 2px 0 rgba(255,255,255,.7)}
-.matisseK .page-hero .lead{color:#3c4668}
-.matisseK .page-hero .arch{border-radius:22px;border:1.5px solid rgba(47,85,184,.3);box-shadow:0 18px 44px rgba(35,65,143,.22)}
+/* LOVE-Stil für den Kinderkurs: Rosa, Creme und Grün. */
+.matisseK .page-hero{position:relative;overflow:hidden;background:var(--mimi)}
+.matisseK .page-hero .eyebrow{color:#a62745}
+.matisseK .page-hero h1{font-family:'Caveat',cursive;font-weight:700;color:#8e1f3b;letter-spacing:.01em;line-height:.95;font-size:clamp(3rem,2.2rem + 3.8vw,5rem);text-shadow:0 2px 0 rgba(255,255,255,.65)}
+.matisseK .page-hero .lead{color:#5c3340}
+/* Flyer im Hochformat 4:5 */
+.matisseK .page-hero .arch{border-radius:22px;border:1.5px solid rgba(142,31,59,.3);box-shadow:0 18px 44px rgba(110,30,55,.25)}
 .matisseK .page-hero .arch img{aspect-ratio:4/5;object-fit:cover}
-.mk-float{position:absolute;font-size:1.9rem;opacity:.9;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(35,65,143,.3));animation:mkFloat 7s ease-in-out infinite}
-@keyframes mkFloat{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
-.mk-tupf{position:absolute;border-radius:46% 54% 52% 48% / 55% 45% 55% 45%;filter:blur(1px);opacity:.5;pointer-events:none}
-.matisseK #angebot{background:linear-gradient(170deg, #fcf3e4 0%, #f8ebd6 100%)}
-.matisseK #angebot .eyebrow{color:#2f55b8}
-.matisseK #angebot .sect-title{color:#23418f}
-.matisseK #angebot .card{border:1.5px dashed rgba(47,85,184,.45)}
-.matisseK #angebot .card h3{color:#2f55b8}
-.matisseK #angebot .sect-lead a{color:#2f55b8}
-.matisseK #buchen .sect-title::after{content:' ✂️'}
-.matisseK #buchen .panel{border:1.5px dashed rgba(47,85,184,.4)}
-.matisseK #buchen .anm-block h3{color:#2f55b8}
+.matisseK #angebot{background:linear-gradient(170deg, #f6ebe5 0%, #f1e1d8 100%)}
+.matisseK #angebot .eyebrow{color:#a62745}
+.matisseK #angebot .sect-title{color:#8e1f3b}
+.matisseK #angebot .card{border:1.5px dashed rgba(166,39,69,.45)}
+.matisseK #angebot .card h3{color:#a62745}
+.matisseK #angebot .sect-lead a{color:#a62745}
+.matisseK #buchen .sect-title::after{content:' 🖌️'}
+.matisseK #buchen .panel{border:1.5px dashed rgba(166,39,69,.4)}
+.matisseK #buchen .anm-block h3{color:#a62745}
+/* Lektions-Auswahl (einzeln buchbar) */
 .mk-lekt{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.5rem;margin:.3rem 0 .2rem}
-.mk-lekt label{display:flex;gap:.5rem;align-items:center;background:#fff;border:1.5px solid rgba(47,85,184,.3);border-radius:12px;padding:.6rem .7rem;cursor:pointer;font-weight:600}
-.mk-lekt label:has(input:checked){border-color:#2f55b8;background:#eef3fd}
-@media (prefers-reduced-motion: reduce){.mk-float{animation:none}}
-@media (max-width:900px){.mk-float,.mk-tupf{display:none}}
+.mk-lekt label{display:flex;gap:.5rem;align-items:center;background:#fff;border:1.5px solid rgba(166,39,69,.3);border-radius:12px;padding:.6rem .7rem;cursor:pointer;font-weight:600}
+.mk-lekt label:has(input:checked){border-color:#a62745;background:#faeef1}
+/* LOVE homepage card palette, scoped to the kids course. */
+.matisseK #angebot,.matisseK #buchen{background:var(--cream)}
+.matisseK #angebot .eyebrow,.matisseK #angebot .sect-title,.matisseK #buchen .sect-title,
+.matisseK #angebot .card h3,.matisseK #buchen .anm-block h3{color:var(--green)}
+.matisseK #angebot .sect-lead a{color:var(--green)}
+.matisseK #angebot .grid-3{grid-template-columns:minmax(0,1fr)}
+.matisseK #angebot .card,.matisseK #buchen .anm-block{background:var(--mimi);border:0;border-radius:24px;min-width:0}
+.matisseK #angebot .card,.matisseK #buchen .anm-block{padding:clamp(1rem,4vw,1.55rem)}
+.matisseK #angebot .card li,.matisseK #angebot .card p{color:var(--green)}
+.matisseK #buchen .panel{border:1px solid var(--line-soft);border-radius:24px;background:var(--warmwhite);box-shadow:none}
+.matisseK #buchen .panel-body{padding:clamp(.85rem,3.5vw,1.6rem)}
+.matisseK #buchen .sect-title::after{content:none}
+.matisseK #buchen .anm-block h3::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--rose);display:inline-block;vertical-align:.04em;margin-right:.55rem}
+.matisseK #buchen .anm-opt{background:var(--celadon);border-radius:20px}
+.matisseK #buchen .anm-sum{background:var(--mimi);border-radius:24px;color:var(--green)}
+.matisseK .mk-lekt label{background:var(--warmwhite);border:1px solid var(--line-soft);border-radius:999px;color:var(--green)}
+.matisseK .mk-lekt label:has(input:checked){background:var(--celadon);border-color:var(--green)}
+.matisseK .page-hero .mk-hero-head{grid-column:1/-1;text-align:center}
+.matisseK .page-hero .mk-hero-title{font-size:clamp(1rem,6.9vw,2.75rem);white-space:nowrap;text-wrap:nowrap;text-align:center;margin:0}
 </style>
 <script>
 window.LOVE_TITLES = { de: 'Henri Matisse Kids — Malkurs für Kinder — LOVE Creative Café, Au ZH', en: 'Henri Matisse Kids — painting course for kids — LOVE Creative Café, Au ZH' };
 window.LOVE_EN = {
   'ct.lake':'right by Lake Zurich',
   'mk.eyebrow':'Painting for kids · January 2027',
-  'mk.title':'Henri Matisse Kids.',
+  'mk.title':'Henri Matisse',
   'mk.lead':'Bold colours, dancing shapes and cut-out magic: in this course kids discover the colourful world of Henri Matisse and create their own little artworks — in small groups, guided by the LOVE team.',
   'mk.cta1':'Book a spot',
   'mk.cta2':'Dates &amp; groups',
@@ -59,7 +70,6 @@ window.LOVE_EN = {
   'mk.a2':'Group 1: 3:45–4:45 pm · Group 2: 5:00–6:00 pm',
   'mk.a3':'All materials included',
   'mk.a4':'CHF 45 per lesson — or CHF 180 for the whole course (4 lessons)',
-  'mk.andere':'Looking for something else? <a href="matisse-adults.html">Matisse course for adults</a> — all bookable events on the <a href="events.html">events page</a>.',
   'mk.bLead':'Register your child, choose the group and the lessons, and pay online (TWINT or card). Our team then confirms the registration by e-mail.',
   'mk.kindH':'1 · Child, group &amp; lessons',
   'mk.gruppe':'Group',
@@ -136,22 +146,15 @@ window.LOVE_EN = {
 <main id="main">
 
 <section class="page-hero">
-  <span class="mk-tupf" style="top:10%;left:2%;width:74px;height:74px;background:#f6c942" aria-hidden="true"></span>
-  <span class="mk-tupf" style="bottom:12%;right:4%;width:90px;height:90px;background:#426ed2" aria-hidden="true"></span>
-  <span class="mk-tupf" style="top:58%;left:44%;width:56px;height:56px;background:#f07878" aria-hidden="true"></span>
-  <span class="mk-tupf" style="top:24%;right:40%;width:48px;height:48px;background:#50b496" aria-hidden="true"></span>
-  <span class="mk-float" style="top:7%;left:45%;animation-delay:.4s" aria-hidden="true">🎨</span>
-  <span class="mk-float" style="top:7%;right:30%;font-size:1.6rem;animation-delay:1.6s" aria-hidden="true">✂️</span>
-  <span class="mk-float" style="bottom:6%;left:40%;font-size:1.6rem;animation-delay:.9s" aria-hidden="true">🐠</span>
-  <span class="mk-float" style="top:34%;right:2.5%;font-size:1.4rem;animation-delay:2.2s" aria-hidden="true">🖼️</span>
-  <span class="mk-float" style="bottom:10%;left:5%;font-size:1.4rem;animation-delay:1.1s" aria-hidden="true">🐱</span>
   <div class="wrap grid">
+    <div class="mk-hero-head">
+      <p class="eyebrow" data-i18n="mk.eyebrow">Malkurs für Kinder · Januar 2027</p>
+      <h1 class="mk-hero-title" data-i18n="mk.title">Henri Matisse</h1>
+    </div>
     <div class="hero-visual reveal">
       <div class="arch"><img src="assets/img/matisse-kids.webp" alt="Henri Matisse Kids — Flyer mit Kursdaten im Januar 2027, zwei Gruppen" width="1080" height="1350"></div>
     </div>
     <div>
-      <p class="eyebrow" data-i18n="mk.eyebrow">Malkurs für Kinder · Januar 2027</p>
-      <h1 data-i18n="mk.title">Henri Matisse Kids.</h1>
       <p class="lead" data-i18n="mk.lead">Kräftige Farben, tanzende Formen und Scherenschnitt-Magie: In diesem Kurs entdecken Kinder die bunte Welt von Henri Matisse und erschaffen ihre eigenen kleinen Kunstwerke — in kleinen Gruppen, begleitet vom LOVE-Team.</p>
       <div class="hero-ctas">
         <a class="btn btn-rose" href="#buchen" data-i18n="mk.cta1">Platz buchen</a>
@@ -163,7 +166,7 @@ window.LOVE_EN = {
 
 <section class="tint" id="angebot">
   <div class="wrap">
-    <p class="eyebrow">✂️ Malkurs</p>
+    <p class="eyebrow">Malkurs</p>
     <h2 class="sect-title" data-i18n="mk.aTitle">Der Kurs</h2>
     <div class="grid-3">
       <div class="card reveal">
@@ -177,7 +180,6 @@ window.LOVE_EN = {
         </ul>
       </div>
     </div>
-    <p class="sect-lead" style="margin-top:2rem" data-i18n="mk.andere">Du suchst etwas anderes? <a href="matisse-adults.html">Matisse-Kurs für Erwachsene</a> — alle buchbaren Events auf der <a href="events.html">Events-Seite</a>.</p>
   </div>
 </section>
 
