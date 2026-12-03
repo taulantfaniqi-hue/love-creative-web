@@ -168,6 +168,11 @@ window.LoveTables = { ROOMS, SLOTS, KINO_SLOT, KINO_AKTIV, INVENTORY, OEFFNUNG, 
 // Keep event navigation consistent on older page templates, including mobile.
 document.querySelectorAll('header.site .sub').forEach(menu => {
   const links = Array.from(menu.querySelectorAll('a'));
+  // Match the Events listing on both desktop and mobile without changing links.
+  const matisse = ['matisse-kids.html', 'matisse-adults.html'].map(path =>
+    links.find(a => (a.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop() === path)?.closest('li')
+  ).filter(li => li && li.parentElement === menu);
+  if (matisse.length) menu.prepend(...matisse);
   const movie = links.find(a => /(?:halloween|kino-keramik-bemalen)\.html(?:[?#]|$)/.test(a.getAttribute('href') || ''));
   if (!movie) return;
   movie.href = 'kino-keramik-bemalen.html';
