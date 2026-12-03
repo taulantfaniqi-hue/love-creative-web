@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Weihnachtsworkshop (kids) | LOVE Creative Café</title>
-<meta name="description" content="Weihnachtsworkshop mit Holzhaus im LOVE Creative Café in Au ZH. Samstag, 5. Dezember 2026, 17:00–19:00 Uhr. CHF 55 pro Person, alle Materialien inklusive.">
+<meta name="description" content="Weihnachtsworkshop mit Holzhaus im LOVE Creative Café in Au ZH. Sonntag, 13. Dezember 2026, 11:00–13:00 Uhr. CHF 55 pro Person, alle Materialien inklusive.">
 <link rel="canonical" href="https://lovecreative.ch/weihnachtsworkshop-holzhaus.html">
 <link rel="icon" href="assets/logo/logo-love.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,8 +91,8 @@
    <h1 id="wood-title" data-wood="wood.title">Weihnachtsworkshop (kids)</h1>
    <figure class="poster wood-photo"><img src="assets/img/weihnachtsworkshop-holzhaus.jpg" alt="Holzhäuschen und Weihnachtsdeko auf dem vorbereiteten Workshop-Tisch" width="900" height="1200" fetchpriority="high"></figure>
    <div class="event-meta">
-    <span><time id="wood-date" datetime="2026-12-05" data-wood="wood.day">Samstag, 5. Dezember 2026</time></span>
-    <span id="wood-time" data-wood="wood.time">17:00–19:00 Uhr</span>
+    <span><time id="wood-date" datetime="2026-12-13" data-wood="wood.day">Sonntag, 13. Dezember 2026</time></span>
+    <span id="wood-time" data-wood="wood.time">11:00–13:00 Uhr</span>
     <span id="wood-cap" data-wood="wood.cap">15 Plätze insgesamt</span>
    </div>
    <p class="wood-desc" id="wood-desc">Gestalte dein eigenes Holzhäuschen mit Farbe und weihnachtlichen Details — und nimm es am Schluss direkt mit nach Hause.</p>
@@ -121,8 +121,8 @@
   <button type="button" id="wood-close" class="dialog-x" aria-label="Schliessen">×</button>
   <h2 id="wood-booking-title" data-wood="wood.booking">Weihnachtsworkshop buchen</h2>
   <div class="event-meta">
-   <span id="wood-date2">Samstag, 5. Dezember 2026</span>
-   <span id="wood-time2">17:00–19:00 Uhr</span>
+   <span id="wood-date2">Sonntag, 13. Dezember 2026</span>
+   <span id="wood-time2">11:00–13:00 Uhr</span>
   </div>
   <p class="checkout-note" data-wood="wood.checkoutInfo">Platz auswählen, Angaben ausfüllen und sicher online bezahlen (TWINT, Kredit- oder Debitkarte über Payrexx). Der Platz ist während der Zahlung 20 Minuten für dich reserviert.</p>
   <form class="wood-form" id="wood-form" novalidate>
@@ -218,7 +218,7 @@
  const $ = s => document.querySelector(s);
 
  /* ---------- Sprache (statische Texte) ---------- */
- const copy = {"wood.cap":"15 places in total","wood.booking":"Book the Christmas workshop","wood.title":"Christmas Workshop (kids)","wood.perPerson":"per person","wood.day":"Saturday, 5 December 2026","wood.time":"5–7 pm","wood.material":"All materials included","wood.ask":"Book now","wood.checkoutInfo":"Choose your places, fill in your details and pay securely online (TWINT, credit or debit card via Payrexx). Your places are held for 20 minutes during payment.","wood.pay":"Continue to payment","wood.persons":"Number of people","wood.name":"First and last name","wood.email":"E-mail","wood.phone":"Phone","wood.terms":"I accept the terms and conditions.","wood.privacy":"I have read the privacy policy."};
+ const copy = {"wood.cap":"15 places in total","wood.booking":"Book the Christmas workshop","wood.title":"Christmas Workshop (kids)","wood.perPerson":"per person","wood.day":"Sunday, 13 December 2026","wood.time":"11 am–1 pm","wood.material":"All materials included","wood.ask":"Book now","wood.checkoutInfo":"Choose your places, fill in your details and pay securely online (TWINT, credit or debit card via Payrexx). Your places are held for 20 minutes during payment.","wood.pay":"Continue to payment","wood.persons":"Number of people","wood.name":"First and last name","wood.email":"E-mail","wood.phone":"Phone","wood.terms":"I accept the terms and conditions.","wood.privacy":"I have read the privacy policy."};
  const de = new Map([...document.querySelectorAll('[data-wood]')].map(el => [el, el.innerHTML]));
  let lang = 'de';
  function setLang(l) {
@@ -238,7 +238,7 @@
  document.addEventListener('love:lang', e => setLang(e.detail));
 
  /* ---------- Event-Daten aus der Cloud ---------- */
- let ev = { title: 'Weihnachtsworkshop', date: '2026-12-05', time_start: '17:00', time_end: '19:00',
+ let ev = { title: 'Weihnachtsworkshop', date: '2026-12-13', time_start: '11:00', time_end: '13:00',
             price_cents: 5500, capacity: 15, max_per_booking: 15, info: 'Alle Materialien inklusive', description: '' };
  let remaining = null, open = true;
  const chf = c => 'CHF ' + (c % 100 === 0 ? (c / 100) : (c / 100).toFixed(2));
