@@ -95,6 +95,18 @@ dialog{margin:auto;border:0;border-radius:var(--r);padding:1.2rem;width:min(460p
 dialog::backdrop{background:rgba(30,50,40,.45)}
 dialog h2{margin-bottom:.8rem}
 .dlgfuss{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+/* Personalakte */
+dialog.breit{width:min(920px,calc(100vw - 1.6rem))}
+.dokbild{display:block;width:100%;height:min(68vh,820px);border:1px solid var(--line);border-radius:12px;background:#fff}
+img.dokbild{height:auto;max-height:68vh;object-fit:contain}
+.dl{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line-s)}
+.dl:first-of-type{border-top:0}
+.dl span{color:var(--soft);font-size:.9rem}
+.dl b{font-weight:600;text-align:right}
+.geheim{font-variant-numeric:tabular-nums;font-weight:600;margin-bottom:.35rem;min-height:1.5rem}
+.gridplz{display:grid;grid-template-columns:8rem 1fr;gap:.75rem}
+.msg.hinweis{background:var(--warn-bg);color:var(--warn)}
+input[type=file]{padding:.5rem .6rem}
 /* Studio-Gerät */
 .studio{max-width:900px;margin:0 auto;padding:1.2rem}
 .studio .uhr{font-family:var(--ff-d);font-size:3.2rem;color:var(--green);text-align:center;font-variant-numeric:tabular-nums}
@@ -141,8 +153,13 @@ const FEHLER = {
   'angaben-fehlen': 'Bitte fülle alle Felder richtig aus.', 'email-vergeben': 'Diese E-Mail-Adresse ist schon vergeben.',
   'schon-eingestempelt': 'Du bist schon eingestempelt.', 'nicht-eingestempelt': 'Du bist nicht eingestempelt.', 'noch-eingestempelt': 'In diesem Monat ist noch eine Zeit offen. Bitte zuerst ausstempeln.',
   'zeit-ungueltig': 'Beginn und Ende passen nicht zusammen.', 'monat-abgeschlossen': 'Dieser Monat ist abgeschlossen. Die Geschäftsführung kann ihn wieder öffnen.',
-  'einladung-ungueltig': 'Dieser Einladungs-Link ist abgelaufen oder schon benutzt. Bitte verlange einen neuen.', 'schon-beantwortet': 'Dieser Einsatz ist schon beantwortet.',
+  'einladung-ungueltig': 'Dieser Link ist abgelaufen oder schon benutzt. Bitte verlange einen neuen.', 'schon-beantwortet': 'Dieser Einsatz ist schon beantwortet.',
   'schon-eingerichtet': 'Die App ist schon eingerichtet.', 'host-login-falsch': 'Das Host-Login stimmt nicht.', 'eigene-rolle': 'Die eigene Rolle kannst du nicht ändern.',
+  'ahv-ungueltig': 'Die AHV-Nummer stimmt nicht. Sie hat 13 Ziffern und beginnt mit 756.', 'iban-ungueltig': 'Die IBAN stimmt nicht. Bitte prüfe sie.',
+  'datum-ungueltig': 'Das Datum stimmt nicht.', 'lohn-ungueltig': 'Bitte gib den Lohn als Betrag ein, zum Beispiel 30.00.',
+  'datei-typ': 'Erlaubt sind PDF, JPG und PNG.', 'datei-zu-gross': 'Die Datei ist zu gross. Erlaubt sind höchstens 4 MB.', 'zu-viele-dateien': 'Für diese Person sind schon 40 Dokumente abgelegt.',
+  'dok-unbekannt': 'Dieses Dokument gibt es nicht mehr.', 'person-unbekannt': 'Diese Person gibt es nicht.', 'abgebrochen': 'Nichts gelöscht.',
+  'schluessel-fehlt': 'Der Schlüssel der Personalakten fehlt auf dem Server. Bitte melde das der Geschäftsführung.', 'schluessel-falsch': 'Die Personalakte lässt sich nicht lesen. Bitte melde das der Geschäftsführung.',
   'geraet-unbekannt': 'Dieses Gerät ist nicht mehr als Studio-Gerät angemeldet.', 'netz': 'Keine Verbindung zum Server. Bitte prüfe das Internet.', 'server': 'Der Server meldet einen Fehler. Bitte versuche es nochmals.'
 };
 const ROLLE = { gf: 'Geschäftsführung', leitung: 'Leitung', team: 'Team' };
@@ -247,11 +264,30 @@ function zeigeLogin(hinweis) {
       <div class="msg err hidden" role="alert" id="err"></div>
       <button class="btn" style="width:100%">Anmelden</button>
     </form>
-    <p class="muted" style="text-align:center">Passwort vergessen? Die Geschäftsführung schickt dir einen neuen Link.</p>`);
+    <p style="text-align:center"><button type="button" class="btn sec" id="vergessen">Passwort vergessen?</button></p>`);
+  $('#vergessen').onclick = () => zeigeVergessen($('#e').value);
   $('#f').addEventListener('submit', async ev => {
     ev.preventDefault(); const fd = new FormData(ev.target);
     try { const r = await api('login', { email: fd.get('email'), pass: fd.get('pass'), merken: !!fd.get('merken') }); merke(r.sitzung, !!fd.get('merken')); await ladeIch(); zeige(); }
     catch (e) { const m = $('#err'); m.textContent = meldung(e); m.classList.remove('hidden'); }
+  });
+}
+function zeigeVergessen(email) {
+  document.body.style.paddingBottom = '0';
+  app.innerHTML = rahmenLeer(`<h1>Passwort vergessen</h1><p class="sub">Wir schicken dir einen Link, mit dem du ein neues Passwort festlegst.</p>
+    <form class="card" id="f">
+      <div class="feld"><label for="e">E-Mail</label><input id="e" name="email" type="email" autocomplete="username" required value="${esc(email || '')}"></div>
+      <div class="msg err hidden" role="alert" id="err"></div>
+      <button class="btn" style="width:100%">Link schicken</button>
+    </form>
+    <p style="text-align:center"><button type="button" class="btn sec" id="zurueck">Zurück zur Anmeldung</button></p>`);
+  $('#zurueck').onclick = () => zeigeLogin();
+  $('#f').addEventListener('submit', async ev => {
+    ev.preventDefault(); const fd = new FormData(ev.target);
+    try {
+      const r = await api('passwort_vergessen', { email: fd.get('email') });
+      $('#f').outerHTML = '<div class="card"><div class="msg ok" role="status">Falls diese Adresse bei uns hinterlegt ist, kommt in wenigen Minuten eine E-Mail mit einem Link. Er gilt ' + r.minuten + ' Minuten und nur einmal. Schau auch im Spam-Ordner nach.</div></div>';
+    } catch (e) { const m = $('#err'); m.textContent = meldung(e); m.classList.remove('hidden'); }
   });
 }
 function zeigeSetup() {
@@ -276,7 +312,7 @@ async function zeigeEinladung(tok) {
   let info;
   try { info = await api('einladung_info', { einladung: tok }); }
   catch (e) { app.innerHTML = rahmenLeer('<h1>Einladung</h1><div class="msg err" role="alert">' + esc(meldung(e)) + '</div><a class="btn" href="mitarbeiter.html">Zur Anmeldung</a>'); return; }
-  app.innerHTML = rahmenLeer(`<h1>Willkommen, ${esc(info.vorname)}</h1><p class="sub">Lege dein Passwort für ${esc(info.email)} fest.</p>
+  app.innerHTML = rahmenLeer(`<h1>${info.vergessen ? 'Neues Passwort' : 'Willkommen, ' + esc(info.vorname)}</h1><p class="sub">Lege ${info.vergessen ? 'ein neues' : 'dein'} Passwort für ${esc(info.email)} fest.</p>
     <form class="card" id="f">
       <div class="feld"><label>Passwort (mindestens 10 Zeichen)</label><input name="pass" type="password" autocomplete="new-password" minlength="10" required></div>
       <div class="feld"><label>Passwort wiederholen</label><input name="pass2" type="password" autocomplete="new-password" required></div>
@@ -481,7 +517,7 @@ async function vVerwaltung() {
   S.personen = p.personen;
   const istStudio = (() => { try { return !!localStorage.getItem(K_GERAET); } catch (e) { return false; } })();
   inhalt(`<section class="card"><div class="row sp"><h2>Personen</h2><button class="btn klein" id="neu">Person hinzufügen</button></div>
-      <ul class="liste">${p.personen.map(x => `<li><div class="haupt"><b>${esc(x.vorname)} ${esc(x.name)}</b> <span class="chip">${ROLLE[x.rolle]}</span>${x.aktiv ? '' : ' <span class="chip rot">inaktiv</span>'}${x.hat_passwort ? '' : ' <span class="chip warn">noch nicht angemeldet</span>'}<div class="muted">${esc(x.email)}${x.funktion ? ' · ' + esc(x.funktion) : ''}${x.hat_pin ? ' · PIN gesetzt' : ''}</div></div><div class="row"><button class="btn klein sec" data-edit="${x.id}">Bearbeiten</button><button class="btn klein sec" data-einl="${x.id}">${x.hat_passwort ? 'Passwort-Link' : 'Einladung'}</button></div></li>`).join('')}</ul>
+      <ul class="liste">${p.personen.map(x => `<li><div class="haupt"><b>${esc(x.vorname)} ${esc(x.name)}</b> <span class="chip">${ROLLE[x.rolle]}</span>${x.aktiv ? '' : ' <span class="chip rot">inaktiv</span>'}${x.hat_passwort ? '' : ' <span class="chip warn">noch nicht angemeldet</span>'}<div class="muted">${esc(x.email)}${x.funktion ? ' · ' + esc(x.funktion) : ''}${x.hat_pin ? ' · PIN gesetzt' : ''} · Akte ${x.akte_am ? 'erfasst' : 'leer'}${x.dokumente ? ', ' + x.dokumente + (x.dokumente === 1 ? ' Dokument' : ' Dokumente') : ''}</div></div><div class="row"><button class="btn klein sec" data-akte="${x.id}">Akte</button><button class="btn klein sec" data-edit="${x.id}">Bearbeiten</button><button class="btn klein sec" data-einl="${x.id}">${x.hat_passwort ? 'Passwort-Link' : 'Einladung'}</button></div></li>`).join('')}</ul>
     </section>
     <section class="card"><h2>Studio-Gerät</h2>
       <p class="muted" style="margin-bottom:.7rem">Auf einem gemeinsamen Tablet im Studio stempelt das Team mit der persönlichen PIN, ohne eigenes Login.</p>
@@ -492,12 +528,13 @@ async function vVerwaltung() {
   $('#neu').onclick = () => personDialog(null);
   if ($('#zuStudio')) $('#zuStudio').onclick = () => setTimeout(() => location.reload(), 50);
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => personDialog(p.personen.find(x => x.id === +b.dataset.edit)));
+  document.querySelectorAll('[data-akte]').forEach(b => b.onclick = () => zeigAkte(+b.dataset.akte, vVerwaltung));
   document.querySelectorAll('[data-einl]').forEach(b => b.onclick = async () => { try { const r = await api('person_einladen', { id: +b.dataset.einl }); zeigeLink(p.personen.find(x => x.id === +b.dataset.einl), r.einladung); } catch (e) { alert(meldung(e)); } });
   document.querySelectorAll('[data-weg]').forEach(b => b.onclick = async () => { try { await api('geraete', { entfernen: b.dataset.weg }); vVerwaltung(); } catch (e) { alert(meldung(e)); } });
   $('#ger').onclick = () => oeffne(`<h2>Studio-Gerät einrichten</h2><p class="muted" style="margin-bottom:.8rem">Danach zeigt dieses Gerät unter «Stempel-Ansicht» die Namen des Teams. Gestempelt wird mit der PIN.</p><div class="feld"><label>Name des Geräts</label><input name="name" value="Tablet Studio" maxlength="60" required></div>` + fuss('Einrichten'),
     async fd => { const r = await api('geraet_einrichten', { name: fd.get('name') }); try { localStorage.setItem(K_GERAET, r.geraet); } catch (e) { } vVerwaltung(); });
 }
-function personDialog(x) {
+function personDialog(x, danach = vVerwaltung) {
   oeffne(`<h2>${x ? 'Person bearbeiten' : 'Person hinzufügen'}</h2>
     <div class="grid2"><div class="feld"><label>Vorname</label><input name="vorname" value="${x ? esc(x.vorname) : ''}" required></div><div class="feld"><label>Name</label><input name="name" value="${x ? esc(x.name) : ''}" required></div></div>
     <div class="feld"><label>E-Mail</label><input name="email" type="email" value="${x ? esc(x.email) : ''}" required></div>
@@ -505,9 +542,9 @@ function personDialog(x) {
     <div class="feld"><label>Funktion</label><input name="funktion" value="${x ? esc(x.funktion) : ''}" maxlength="80" placeholder="zum Beispiel Café und Studio"></div>
     ${x ? `<div class="feld"><label class="check"><input type="checkbox" name="aktiv"${x.aktiv ? ' checked' : ''}> Aktiv (kann sich anmelden und stempeln)</label></div>` : '<p class="muted">Nach dem Speichern erhältst du einen Einladungs-Link für diese Person.</p>'}` + fuss('Speichern', x && x.hat_pin ? '<button class="btn sec" value="pin" formnovalidate style="margin-right:auto">PIN zurücksetzen</button>' : ''),
     async (fd, knopf) => {
-      if (knopf === 'pin') { await api('pin_zuruecksetzen', { id: x.id }); return vVerwaltung(); }
+      if (knopf === 'pin') { await api('pin_zuruecksetzen', { id: x.id }); return danach(); }
       const d = Object.fromEntries(fd); d.id = x ? x.id : 0; d.aktiv = x ? !!fd.get('aktiv') : true;
-      const r = await api('person_speichern', d); await vVerwaltung(); if (r.einladung) setTimeout(() => zeigeLink(r.person, r.einladung), 60);
+      const r = await api('person_speichern', d); await danach(); if (r.einladung) setTimeout(() => zeigeLink(r.person, r.einladung), 60);
     });
 }
 function zeigeLink(person, tok) {
@@ -522,6 +559,7 @@ function zeigeLink(person, tok) {
 /* ---------- Konto ---------- */
 async function vKonto() {
   inhalt(`<section class="card"><h2>Mein Konto</h2><p>${esc(S.ich.vorname)} ${esc(S.ich.name)} · ${ROLLE[S.ich.rolle]}</p><p class="muted">${esc(S.ich.email)}${S.ich.funktion ? ' · ' + esc(S.ich.funktion) : ''}</p></section>
+    <section class="card"><div class="row sp"><div class="haupt"><h2>Meine Personalakte</h2><p class="muted">Adresse, Telefon, AHV-Nummer, Bankverbindung und deine Dokumente.</p></div><button class="btn sec" id="zuAkte">Ansehen und ergänzen</button></div></section>
     <section class="card"><h2>PIN für das Studio-Gerät</h2><p class="muted" style="margin-bottom:.7rem">${S.ich.hat_pin ? 'Du hast eine PIN gesetzt.' : 'Du hast noch keine PIN.'} Mit ihr stempelst du am gemeinsamen Gerät im Studio.</p>
       <form id="fpin" class="row"><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" placeholder="4 bis 6 Ziffern" aria-label="Neue PIN" style="max-width:200px" autocomplete="off" required><button class="btn sec">${S.ich.hat_pin ? 'PIN ändern' : 'PIN festlegen'}</button></form><div class="msg hidden" role="status" id="mpin"></div></section>
     <section class="card"><h2>Passwort ändern</h2>
@@ -529,8 +567,133 @@ async function vKonto() {
       <div class="feld"><label>Neues Passwort (mindestens 10 Zeichen)</label><input name="neu" type="password" autocomplete="new-password" minlength="10" required></div>
       <button class="btn sec">Passwort ändern</button><div class="msg hidden" role="status" id="mpw"></div></form></section>`);
   const zeig = (el, text, gut) => { el.textContent = text; el.className = 'msg ' + (gut ? 'ok' : 'err'); };
+  $('#zuAkte').onclick = () => zeigAkte(S.ich.id, vKonto);
   $('#fpin').onsubmit = async ev => { ev.preventDefault(); try { const r = await api('konto', { pin: new FormData(ev.target).get('pin') }); S.ich = r.ich; await vKonto(); zeig($('#mpin'), 'Die PIN ist gespeichert.', true); } catch (e) { zeig($('#mpin'), meldung(e), false); } };
   $('#fpw').onsubmit = async ev => { ev.preventDefault(); const fd = new FormData(ev.target); try { await api('konto', { alt: fd.get('alt'), neu: fd.get('neu') }); ev.target.reset(); zeig($('#mpw'), 'Das Passwort ist geändert.', true); } catch (e) { zeig($('#mpw'), meldung(e), false); } };
+}
+
+/* ---------- Personalakte ----------
+   Eigene Akte: jede Person (über «Konto»). Fremde Akten: nur die Geschäftsführung (über «Verwaltung»).
+   Die Angaben bleiben auf dem Server und im Arbeitsspeicher dieser Seite; die App legt nichts davon im Browser ab. */
+const ZIVIL = ['ledig', 'verheiratet', 'eingetragene Partnerschaft', 'geschieden', 'getrennt', 'verwitwet'];
+const BEWILLIGUNG = { CH: 'Schweizer Bürgerrecht', C: 'Ausweis C (Niederlassung)', B: 'Ausweis B (Aufenthalt)', L: 'Ausweis L (Kurzaufenthalt)', G: 'Ausweis G (Grenzgänger)', F: 'Ausweis F (vorläufig aufgenommen)', N: 'Ausweis N (Asylsuchende)', S: 'Ausweis S (Schutzstatus)', andere: 'Andere' };
+const DOKART = { vertrag: 'Vertrag', ausweis: 'Ausweis', lohn: 'Lohn', zeugnis: 'Zeugnis', andere: 'Anderes' };
+const DOKART_SELBST = ['ausweis', 'zeugnis', 'andere'];
+const DOK_TYPEN = ['application/pdf', 'image/jpeg', 'image/png'];
+const AKTE_FEHLT = { geburtsdatum: 'Geburtsdatum', strasse: 'Strasse', plz: 'PLZ', ort: 'Ort', telefon: 'Telefon', ahv: 'AHV-Nummer', iban: 'IBAN' };
+const LOHNART = { stunde: 'pro Stunde', monat: 'pro Monat' };
+const fehler = code => { const f = new Error(code); f.code = code; return f; };
+const datumCH = s => { const d = zuDate(s); return isNaN(d) ? '' : d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear(); };
+const groesseText = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+const zeigAkte = (id, zurueck) => vAkte(id, zurueck).catch(e => inhalt('<div class="msg err" role="alert">' + esc(meldung(e)) + '</div>'));
+
+async function vAkte(id, zurueck) {
+  const [a, d] = await Promise.all([api('akte', { id }), api('dok_liste', { id })]);
+  const p = a.person, f = a.akte, darf = gf(), eigene = id === S.ich.id;
+  const neu = () => zeigAkte(id, zurueck);
+  const feld = (name, label, attr = '') => `<div class="feld"><label for="a_${name}">${label}</label><input id="a_${name}" name="${name}" value="${esc(f[name])}" ${attr}></div>`;
+  const wahl = (name, label, opts) => `<div class="feld"><label for="a_${name}">${label}</label><select id="a_${name}" name="${name}"><option value="">Bitte wählen</option>${opts.map(o => `<option value="${esc(o[0])}"${o[0] === f[name] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+  const zeile = (label, wert) => `<div class="dl"><span>${label}</span><b>${wert ? esc(wert) : '–'}</b></div>`;
+  const lohnText = f.lohn ? 'CHF ' + f.lohn + (LOHNART[f.lohnart] ? ' ' + LOHNART[f.lohnart] : '') : '';
+  inhalt(`<p class="nichtdruck" style="margin-bottom:.8rem"><button class="btn klein sec" id="zur">‹ Zurück</button></p>
+    <section class="card">
+      <div class="row sp"><div><h2>${eigene ? 'Meine Personalakte' : 'Personalakte ' + esc(p.vorname) + ' ' + esc(p.name)}</h2>
+        <p class="muted">${ROLLE[p.rolle]}${p.funktion ? ' · ' + esc(p.funktion) : ''}${p.eintritt ? ' · Eintritt ' + datumCH(p.eintritt) : ''} · ${esc(p.email)}${p.aktiv ? '' : ' · inaktiv'}</p></div>
+        ${darf ? '<button class="btn klein sec" id="stamm">Stammdaten bearbeiten</button>' : ''}</div>
+      ${a.fehlt.length ? `<div class="msg hinweis">Es fehlen noch: ${a.fehlt.map(k => AKTE_FEHLT[k]).join(', ')}.</div>` : '<div class="msg ok">Die wichtigsten Angaben sind vollständig.</div>'}
+    </section>
+    <form id="fakte" novalidate>
+    <section class="card"><h2>Persönliche Angaben</h2>
+      <div class="grid2">${feld('geburtsdatum', 'Geburtsdatum', 'type="date" min="1900-01-01"')}${feld('telefon', 'Telefon', 'type="tel" maxlength="40" autocomplete="off"')}</div>
+      ${feld('strasse', 'Strasse und Hausnummer', 'maxlength="120" autocomplete="off"')}
+      <div class="gridplz">${feld('plz', 'PLZ', 'maxlength="10" inputmode="numeric" autocomplete="off"')}${feld('ort', 'Ort', 'maxlength="80" autocomplete="off"')}</div>
+      <div class="grid2">${wahl('zivilstand', 'Zivilstand', ZIVIL.map(z => [z, z]))}${feld('kinder', 'Anzahl Kinder', 'inputmode="numeric" maxlength="2" pattern="[0-9]{0,2}" autocomplete="off"')}</div>
+      <div class="grid2">${feld('nationalitaet', 'Nationalität', 'maxlength="60" autocomplete="off"')}${wahl('bewilligung', 'Aufenthalt', Object.keys(BEWILLIGUNG).map(k => [k, BEWILLIGUNG[k]]))}</div>
+      <h3 style="margin:.6rem 0 .5rem">Notfallkontakt</h3>
+      <div class="grid2">${feld('notfall_name', 'Name', 'maxlength="80" autocomplete="off"')}${feld('notfall_telefon', 'Telefon', 'type="tel" maxlength="40" autocomplete="off"')}</div>
+    </section>
+    <section class="card"><h2>AHV-Nummer und Bankverbindung</h2>
+      <p class="muted" style="margin-bottom:.7rem">Beides liegt verschlüsselt auf dem Server und wird hier nur verdeckt gezeigt.</p>
+      <div class="grid2">
+        <div class="feld"><label for="a_ahv">AHV-Nummer</label><div class="geheim" id="g_ahv">${a.hat.ahv ? esc(f.ahv) : 'noch nicht erfasst'}</div><input id="a_ahv" name="ahv" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="${a.hat.ahv ? 'Nur ausfüllen, um sie zu ändern' : '756.0000.0000.00'}"></div>
+        <div class="feld"><label for="a_iban">IBAN für den Lohn</label><div class="geheim" id="g_iban">${a.hat.iban ? esc(f.iban) : 'noch nicht erfasst'}</div><input id="a_iban" name="iban" maxlength="42" autocomplete="off" placeholder="${a.hat.iban ? 'Nur ausfüllen, um sie zu ändern' : 'CH00 0000 0000 0000 0000 0'}"></div>
+      </div>
+      ${a.hat.ahv || a.hat.iban ? `<button type="button" class="btn klein sec" id="zeig">Vollständig anzeigen</button>${eigene ? '' : ' <span class="muted">Das Anzeigen wird im Protokoll vermerkt.</span>'}` : ''}
+    </section>
+    <section class="card"><h2>Anstellung und Lohn</h2>
+      ${darf ? `<div class="grid2">${feld('vertragsart', 'Vertragsart', 'maxlength="80" list="vertragsarten" autocomplete="off"')}${feld('pensum', 'Pensum', 'maxlength="80" placeholder="zum Beispiel nach Einsatzplan" autocomplete="off"')}</div>
+        <datalist id="vertragsarten"><option value="Einsatzvertrag im Stundenlohn (L-GAV)"><option value="Unbefristeter Arbeitsvertrag (L-GAV)"><option value="Befristeter Arbeitsvertrag (L-GAV)"></datalist>
+        <div class="grid2">${wahl('lohnart', 'Lohnart', [['stunde', 'Stundenlohn'], ['monat', 'Monatslohn']])}${feld('lohn', 'Lohn brutto in CHF', 'inputmode="decimal" maxlength="12" placeholder="zum Beispiel 30.00" autocomplete="off"')}</div>
+        ${feld('lohn_hinweis', 'Hinweis zum Lohn', 'maxlength="200" placeholder="zum Beispiel inklusive Ferien, Feiertage und 13. Monatslohn" autocomplete="off"')}
+        <div class="grid2">${feld('austritt', 'Austritt', 'type="date"')}<div></div></div>
+        <div class="feld"><label for="a_bemerkung">Interne Bemerkung</label><textarea id="a_bemerkung" name="bemerkung" maxlength="1000">${esc(f.bemerkung)}</textarea><p class="muted" style="margin-top:.25rem">Dieses Feld sieht nur die Geschäftsführung.</p></div>`
+      : zeile('Vertragsart', f.vertragsart) + zeile('Pensum', f.pensum) + zeile('Lohn brutto', lohnText) + (f.lohn_hinweis ? zeile('Hinweis', f.lohn_hinweis) : '') + (f.austritt ? zeile('Austritt', datumCH(f.austritt)) : '') + '<p class="muted" style="margin-top:.6rem">Diese Angaben trägt die Geschäftsführung ein.</p>'}
+    </section>
+    <section class="card nichtdruck"><div class="row sp"><button class="btn">Akte speichern</button><span class="muted">${a.geaendert_am ? 'Zuletzt geändert am ' + datumCH(a.geaendert_am) + (a.geaendert_von ? ' von ' + esc(a.geaendert_von) : '') : 'Noch nichts gespeichert'}</span></div>
+      <div class="msg hidden" role="status" id="makte"></div></section>
+    </form>
+    <section class="card"><div class="row sp"><h2>Dokumente</h2><button class="btn klein" id="dokneu">Dokument hinzufügen</button></div>
+      ${d.dokumente.length ? `<ul class="liste">${d.dokumente.map(x => `<li><div class="haupt"><b>${esc(x.titel)}</b> <span class="chip">${DOKART[x.art] || esc(x.art)}</span>${darf ? (x.sichtbar ? ' <span class="chip ok">für die Person sichtbar</span>' : ' <span class="chip warn">nur Geschäftsführung</span>') : ''}<div class="muted">${esc(x.dateiname)} · ${groesseText(x.groesse)} · ${datumCH(x.hochgeladen_am)}${x.von_vorname ? ' · von ' + esc(x.von_vorname) : ''}</div></div><div class="row"><button class="btn klein sec" data-dok="${x.id}">Öffnen</button>${darf ? `<button class="btn klein sec" data-dokb="${x.id}">Ändern</button>` : ''}</div></li>`).join('')}</ul>`
+      : `<p class="muted">Noch keine Dokumente. ${darf ? 'Hier gehören zum Beispiel der Arbeitsvertrag und eine Ausweiskopie hin.' : 'Du kannst hier zum Beispiel eine Ausweiskopie ablegen.'}</p>`}
+      <p class="muted" style="margin-top:.6rem">Erlaubt sind PDF, JPG und PNG bis 4 MB. Die Dateien liegen verschlüsselt auf dem Server.</p>
+    </section>`);
+  $('#zur').onclick = () => zurueck().catch(e => inhalt('<div class="msg err" role="alert">' + esc(meldung(e)) + '</div>'));
+  if ($('#stamm')) $('#stamm').onclick = () => personDialog(p, neu);
+  if ($('#zeig')) $('#zeig').onclick = async () => {
+    try { const v = await api('akte', { id, voll: true }); if (a.hat.ahv) $('#g_ahv').textContent = v.akte.ahv; if (a.hat.iban) $('#g_iban').textContent = v.akte.iban; $('#zeig').remove(); }
+    catch (e) { alert(meldung(e)); }
+  };
+  $('#fakte').onsubmit = async ev => {
+    ev.preventDefault();
+    const felder = Object.fromEntries(new FormData(ev.target));
+    if (!felder.ahv) delete felder.ahv;
+    if (!felder.iban) delete felder.iban;
+    const zeig = (text, gut) => { const m = $('#makte'); m.textContent = text; m.className = 'msg ' + (gut ? 'ok' : 'err'); };
+    try { await api('akte_speichern', { id, felder }); await vAkte(id, zurueck); zeig('Die Akte ist gespeichert.', true); }
+    catch (e) { zeig(meldung(e), false); }
+  };
+  $('#dokneu').onclick = () => dokDialog(id, neu);
+  document.querySelectorAll('[data-dok]').forEach(b => b.onclick = async () => { b.disabled = true; try { await dokOeffnen(+b.dataset.dok); } catch (e) { alert(meldung(e)); } b.disabled = false; });
+  document.querySelectorAll('[data-dokb]').forEach(b => b.onclick = () => dokAendern(d.dokumente.find(x => x.id === +b.dataset.dokb), neu));
+}
+function dokDialog(id, danach) {
+  const arten = gf() ? Object.keys(DOKART) : DOKART_SELBST;
+  oeffne(`<h2>Dokument hinzufügen</h2>
+    <div class="feld"><label>Art</label><select name="art">${arten.map(k => `<option value="${k}">${DOKART[k]}</option>`).join('')}</select></div>
+    <div class="feld"><label>Bezeichnung</label><input name="titel" maxlength="120" placeholder="zum Beispiel Arbeitsvertrag vom 1.11.2026" required></div>
+    <div class="feld"><label>Datei (PDF, JPG oder PNG, höchstens 4 MB)</label><input name="datei" type="file" accept="application/pdf,image/jpeg,image/png" required></div>
+    ${gf() ? '<div class="feld"><label class="check"><input type="checkbox" name="sichtbar"> Die Person darf dieses Dokument in ihrer App sehen</label></div>' : '<p class="muted">Die Geschäftsführung sieht dieses Dokument.</p>'}` + fuss('Hochladen'),
+    async fd => {
+      const datei = fd.get('datei');
+      if (!datei || !datei.size) throw fehler('angaben-fehlen');
+      if (!DOK_TYPEN.includes(datei.type)) throw fehler('datei-typ');
+      if (datei.size > 4194304) throw fehler('datei-zu-gross');
+      const daten = await new Promise((ok, nein) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => nein(fehler('datei-typ')); fr.readAsDataURL(datei); });
+      await api('dok_hochladen', { id, art: fd.get('art'), titel: fd.get('titel'), dateiname: datei.name, mime: datei.type, daten, sichtbar: !!fd.get('sichtbar') });
+      danach();
+    });
+}
+function dokAendern(x, danach) {
+  oeffne(`<h2>Dokument ändern</h2>
+    <div class="feld"><label>Art</label><select name="art">${Object.keys(DOKART).map(k => `<option value="${k}"${k === x.art ? ' selected' : ''}>${DOKART[k]}</option>`).join('')}</select></div>
+    <div class="feld"><label>Bezeichnung</label><input name="titel" maxlength="120" value="${esc(x.titel)}" required></div>
+    <div class="feld"><label class="check"><input type="checkbox" name="sichtbar"${x.sichtbar ? ' checked' : ''}> Die Person darf dieses Dokument in ihrer App sehen</label></div>` + fuss('Speichern', '<button class="btn rot" value="weg" formnovalidate style="margin-right:auto">Löschen</button>'),
+    async (fd, knopf) => {
+      if (knopf === 'weg') { if (!confirm('«' + x.titel + '» endgültig löschen? Das lässt sich nicht rückgängig machen.')) throw fehler('abgebrochen'); await api('dok_aendern', { dok: x.id, loeschen: true }); return danach(); }
+      await api('dok_aendern', { dok: x.id, art: fd.get('art'), titel: fd.get('titel'), sichtbar: !!fd.get('sichtbar') }); danach();
+    });
+}
+async function dokOeffnen(dokId) {
+  const r = await api('dok_holen', { dok: dokId });
+  const bin = atob(r.daten), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([u8], { type: r.mime })), pdf = r.mime === 'application/pdf';
+  dlg.classList.add('breit');
+  dlg.innerHTML = `<h2>${esc(r.titel)}</h2>${pdf ? `<iframe class="dokbild" src="${url}" title="${esc(r.titel)}"></iframe>` : `<img class="dokbild" src="${url}" alt="${esc(r.titel)}">`}
+    <div class="dlgfuss">${pdf ? `<a class="btn sec" href="${url}" target="_blank" rel="noopener">In neuem Tab öffnen</a>` : ''}<a class="btn sec" href="${url}" download="${esc(r.dateiname)}">Herunterladen</a><button class="btn" type="button" id="dokzu">Schliessen</button></div>`;
+  dlg.addEventListener('close', () => { dlg.classList.remove('breit'); dlg.innerHTML = ''; setTimeout(() => URL.revokeObjectURL(url), 1000); }, { once: true });
+  $('#dokzu', dlg).onclick = () => dlg.close();
+  dlg.showModal();
 }
 
 /* ---------- Studio-Gerät: Stempeln mit PIN ---------- */
