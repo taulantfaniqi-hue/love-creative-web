@@ -107,6 +107,7 @@ img.dokbild{height:auto;max-height:68vh;object-fit:contain}
 .geheim{font-variant-numeric:tabular-nums;font-weight:600;margin-bottom:.35rem;min-height:1.5rem}
 .gridplz{display:grid;grid-template-columns:8rem 1fr;gap:.75rem}
 .msg.hinweis{background:var(--warn-bg);color:var(--warn)}
+.eingelesen{background:var(--ok-bg)!important;border-color:var(--green)!important}
 input[type=file]{padding:.5rem .6rem}
 /* Studio-Gerät */
 .studio{max-width:900px;margin:0 auto;padding:1.2rem}
@@ -158,6 +159,7 @@ const FEHLER = {
   'schon-eingerichtet': 'Die App ist schon eingerichtet.', 'host-login-falsch': 'Das Host-Login stimmt nicht.', 'gf-unklar': 'Es gibt mehrere Konten der Geschäftsführung. Gib die E-Mail eines davon ein.', 'eigene-rolle': 'Die eigene Rolle kannst du nicht ändern.',
   'ahv-ungueltig': 'Die AHV-Nummer stimmt nicht. Sie hat 13 Ziffern und beginnt mit 756.', 'iban-ungueltig': 'Die IBAN stimmt nicht. Bitte prüfe sie.',
   'datum-ungueltig': 'Das Datum stimmt nicht.', 'lohn-ungueltig': 'Bitte gib den Lohn als Betrag ein, zum Beispiel 30.00.',
+  'blatt-format': 'Diese Datei lässt sich nicht lesen. Bitte das Personalblatt als Word-Datei (.docx) wählen.',
   'datei-typ': 'Erlaubt sind PDF, JPG und PNG.', 'datei-zu-gross': 'Die Datei ist zu gross. Erlaubt sind höchstens 4 MB.', 'zu-viele-dateien': 'Für diese Person sind schon 40 Dokumente abgelegt.',
   'dok-unbekannt': 'Dieses Dokument gibt es nicht mehr.', 'person-unbekannt': 'Diese Person gibt es nicht.', 'abgebrochen': 'Nichts gelöscht.',
   'schluessel-fehlt': 'Der Schlüssel der Personalakten fehlt auf dem Server. Bitte melde das der Geschäftsführung.', 'schluessel-falsch': 'Die Personalakte lässt sich nicht lesen. Bitte melde das der Geschäftsführung.',
@@ -623,7 +625,8 @@ async function vAkte(id, zurueck) {
     <section class="card">
       <div class="row sp"><div><h2>${eigene ? 'Meine Personalakte' : 'Personalakte ' + esc(p.vorname) + ' ' + esc(p.name)}</h2>
         <p class="muted">${ROLLE[p.rolle]}${p.funktion ? ' · ' + esc(p.funktion) : ''}${p.eintritt ? ' · Eintritt ' + datumCH(p.eintritt) : ''} · ${esc(p.email)}${p.aktiv ? '' : ' · inaktiv'}</p></div>
-        ${darf ? '<button class="btn klein sec" id="stamm">Stammdaten bearbeiten</button>' : ''}</div>
+        ${darf ? '<div class="row nichtdruck"><button class="btn klein sec" id="pblatt">Personalblatt einlesen</button><button class="btn klein sec" id="stamm">Stammdaten bearbeiten</button></div>' : ''}</div>
+      ${darf ? '<input type="file" id="pblattdatei" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><div class="msg hidden" role="status" id="mblatt"></div>' : ''}
       ${a.fehlt.length ? `<div class="msg hinweis">Es fehlen noch: ${a.fehlt.map(k => AKTE_FEHLT[k]).join(', ')}.</div>` : '<div class="msg ok">Die wichtigsten Angaben sind vollständig.</div>'}
     </section>
     <form id="fakte" novalidate>
@@ -663,6 +666,15 @@ async function vAkte(id, zurueck) {
     </section>`);
   $('#zur').onclick = () => zurueck().catch(e => inhalt('<div class="msg err" role="alert">' + esc(meldung(e)) + '</div>'));
   if ($('#stamm')) $('#stamm').onclick = () => personDialog(p, neu);
+  if ($('#pblatt')) {
+    $('#pblatt').onclick = () => { $('#pblattdatei').value = ''; $('#pblattdatei').click(); };
+    $('#pblattdatei').onchange = async () => {
+      const datei = $('#pblattdatei').files[0], m = $('#mblatt');
+      if (!datei) return;
+      try { blattZeigen(blattEinfuellen(blattAuswerten(blattZeilen(await docxXml(datei))), p, a), m); }
+      catch (e) { m.textContent = meldung(e); m.className = 'msg err'; }
+    };
+  }
   if ($('#zeig')) $('#zeig').onclick = async () => {
     try { const v = await api('akte', { id, voll: true }); if (a.hat.ahv) $('#g_ahv').textContent = v.akte.ahv; if (a.hat.iban) $('#g_iban').textContent = v.akte.iban; $('#zeig').remove(); }
     catch (e) { alert(meldung(e)); }
@@ -679,6 +691,142 @@ async function vAkte(id, zurueck) {
   $('#dokneu').onclick = () => dokDialog(id, neu);
   document.querySelectorAll('[data-dok]').forEach(b => b.onclick = async () => { b.disabled = true; try { await dokOeffnen(+b.dataset.dok); } catch (e) { alert(meldung(e)); } b.disabled = false; });
   document.querySelectorAll('[data-dokb]').forEach(b => b.onclick = () => dokAendern(d.dokumente.find(x => x.id === +b.dataset.dokb), neu));
+}
+/* ---------- Personalblatt einlesen ----------
+   Die Geschäftsführung wählt das Personalblatt (Word, .docx). Die Seite liest es im Browser,
+   füllt leere Felder der Akte aus und markiert sie grün. Gespeichert wird erst mit «Akte speichern».
+   Die Datei verlässt den Browser nicht. So ist es eingerichtet:
+   - Gelesen werden die Tabellenzeilen «Bezeichnung | Wert». Welche Bezeichnung in welches Feld gehört,
+     steht in blattAuswerten(); dort lassen sich weitere Bezeichnungen ergänzen.
+   - Felder mit einem anderen Wert werden nicht überschrieben, sondern nur gemeldet.
+   - «offen», «–» und «noch keiner» gelten als leer. */
+const AKTE_NAMEN = { geburtsdatum: 'Geburtsdatum', strasse: 'Strasse', plz: 'PLZ', ort: 'Ort', telefon: 'Telefon', zivilstand: 'Zivilstand', kinder: 'Kinder', nationalitaet: 'Nationalität', bewilligung: 'Aufenthalt', notfall_name: 'Notfallkontakt', notfall_telefon: 'Telefon Notfallkontakt', ahv: 'AHV-Nummer', iban: 'IBAN', vertragsart: 'Vertragsart', pensum: 'Pensum', lohnart: 'Lohnart', lohn: 'Lohn', lohn_hinweis: 'Hinweis zum Lohn', bemerkung: 'Interne Bemerkung' };
+async function docxXml(datei) {
+  const buf = new Uint8Array(await datei.arrayBuffer()), dv = new DataView(buf.buffer);
+  let e = buf.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw fehler('blatt-format');
+  let p = dv.getUint32(e + 16, true);
+  for (let i = 0, n = dv.getUint16(e + 10, true); i < n && dv.getUint32(p, true) === 0x02014b50; i++) {
+    const art = dv.getUint16(p + 10, true), groesse = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), kl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    if (new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nl)) === 'word/document.xml') {
+      const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), roh = buf.subarray(start, start + groesse);
+      if (art === 0) return new TextDecoder().decode(roh);
+      if (art !== 8 || typeof DecompressionStream === 'undefined') throw fehler('blatt-format');
+      return await new Response(new Blob([roh]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    p += 46 + nl + xl + kl;
+  }
+  throw fehler('blatt-format');
+}
+function blattZeilen(xml) {
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw fehler('blatt-format');
+  const text = el => [...el.getElementsByTagNameNS(W, 'p')].map(x => [...x.getElementsByTagNameNS(W, 't')].map(t => t.textContent).join('')).join(' ').replace(/\s+/g, ' ').trim();
+  const z = [];
+  for (const tr of doc.getElementsByTagNameNS(W, 'tr')) {
+    const zellen = [...tr.children].filter(c => c.localName === 'tc').map(text);
+    if (zellen.length >= 2 && zellen[0]) z.push([zellen[0], zellen.slice(1).filter((x, i, l) => x && l.indexOf(x) === i).join(' ')]);
+  }
+  return z;
+}
+const ibanGueltig = s => {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s) || (/^(CH|LI)/.test(s) && s.length !== 21)) return false;
+  let r = 0;
+  for (const c of s.slice(4) + s.slice(0, 4)) for (const d of (/\d/.test(c) ? c : String(c.charCodeAt(0) - 55))) r = (r * 10 + +d) % 97;
+  return r === 1;
+};
+function blattAuswerten(zeilen) {
+  const w = {}, notiz = [], name = {};
+  const schluessel = l => l.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+  const leer = v => !v || /^(offen|noch keine?r?|–|—|-)(?![a-zäöü])/i.test(v);
+  const letzter = v => { const t = v.split(/;\s*/).filter(Boolean); return t[t.length - 1].replace(/^(bis|ab)\s+[\d.]+\s*:?\s*/i, '').trim(); };
+  const betrag = s => (+s.replace(/['’\s]/g, '').replace(',', '.')).toFixed(2);
+  const tel = /\+?\d[\d\s/]{7,}\d/;
+  for (const [l, v] of zeilen) {
+    const k = schluessel(l);
+    if (k === 'name' || k === 'nachname' || k === 'vorname') { name[k === 'vorname' ? 'vorname' : 'name'] = v; continue; }
+    if (leer(v)) continue;
+    let m;
+    if (k === 'geburtsdatum' && (m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(v))) w.geburtsdatum = m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    else if (k === 'nationalitat') w.nationalitaet = v.split(/[;(]/)[0].trim();
+    else if (k.startsWith('ausweis') || k === 'aufenthalt' || k === 'bewilligung') {
+      m = /\b(?:Ausweis|Bewilligung)\s+([CBLGFNS])\b/i.exec(v);
+      if (m) w.bewilligung = m[1].toUpperCase(); else if (/schweiz/i.test(v)) w.bewilligung = 'CH';
+      notiz.push(['ausweis', l + ': ' + v]);
+    }
+    else if (k.startsWith('ahv') && (m = /756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}/.exec(v))) w.ahv = m[0];
+    else if (k.includes('iban')) {
+      let z = ((/[A-Z]{2}\d{2}[A-Z0-9 ]{11,40}/i.exec(v) || [''])[0]).replace(/\s+/g, '').toUpperCase();
+      while (z.length >= 15 && !ibanGueltig(z)) z = z.slice(0, -1);
+      if (z.length >= 15) w.iban = z;
+    }
+    else if (k.startsWith('zivilstand')) {
+      const z = ZIVIL.find(x => v.toLowerCase().includes(x));
+      if (z) w.zivilstand = z;
+      if ((m = /(\d{1,2})\s*Kind/i.exec(v))) w.kinder = m[1]; else if (/keine\s+Kinder/i.test(v)) w.kinder = '0';
+    }
+    else if (k === 'kinder' || k === 'anzahlkinder') { if ((m = /\d{1,2}/.exec(v))) w.kinder = m[0]; }
+    else if ((k === 'adresse' || k === 'wohnadresse') && (m = /^(.+?),?\s+(\d{4,5})\s+(.+)$/.exec(v))) { w.strasse = m[1].trim(); w.plz = m[2]; w.ort = m[3].trim(); }
+    else if (k === 'strasse' || k === 'strasseundhausnummer') w.strasse = v;
+    else if (k === 'plzort' && (m = /^(\d{4,5})\s+(.+)$/.exec(v))) { w.plz = m[1]; w.ort = m[2]; }
+    else if (k.startsWith('notfall')) { m = tel.exec(v); if (m) w.notfall_telefon = m[0].trim(); const n = v.replace(tel, '').replace(/^[\s,;–-]+|[\s,;–-]+$/g, ''); if (n) w.notfall_name = n; }
+    else if ((k.includes('telefon') || k.includes('mobile') || k === 'handy' || k === 'natel') && /\d/.test(v)) w.telefon = v;
+    else if (k === 'anstellung' || k === 'vertragsart') {
+      const s = letzter(v);
+      w.vertragsart = s.split(',')[0].replace(':', ',').trim().slice(0, 80);
+      if ((m = /\d+(?:[.,]\d+)?½?\s*Std\.?\s*\/\s*Woche(?:\s*\([^)]*\))?/i.exec(s) || /\d{1,3}\s*%/.exec(s))) w.pensum = m[0];
+      else if ((m = /nach\s+(Arbeits|Einsatz)plan/i.exec(s))) w.pensum = m[0];
+    }
+    else if (k === 'pensum') w.pensum = v.slice(0, 80);
+    else if (k === 'lohn') {
+      const s = letzter(v);
+      if ((m = /Monatslohn\s*(?:von\s*)?CHF\s*([\d'’]+(?:[.,]\d{1,2})?)/i.exec(s))) { w.lohnart = 'monat'; w.lohn = betrag(m[1]); }
+      else if ((m = /CHF\s*([\d'’]+(?:[.,]\d{1,2})?)[^;]*?(?:pro|je|\/)\s*(?:Stunde|Std)/i.exec(s))) { w.lohnart = 'stunde'; w.lohn = betrag(m[1]); }
+      w.lohn_hinweis = s.slice(0, 200);
+    }
+    else if (k === 'heimatort' && !/^[–—-]/.test(v)) notiz.push(['heimatort', l + ': ' + v]);
+    else if (k === 'krankenkasse') notiz.push(['krankenkasse', l + ': ' + v]);
+    else if (k === 'quellensteuer') notiz.push(['quellensteuer', l + ': ' + v]);
+    else if (k.startsWith('mindestlohn')) notiz.push(['l-gav', l + ': ' + v]);
+  }
+  return { w, notiz, name };
+}
+function blattEinfuellen({ w, notiz, name }, p, a) {
+  const klein = s => (s || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+  if ((name.name && klein(name.name) !== klein(p.name)) || (name.vorname && !klein(name.vorname).startsWith(klein(p.vorname)))) {
+    if (!confirm('Dieses Personalblatt gehört zu ' + [name.vorname, name.name].filter(Boolean).join(' ') + ', nicht zu ' + p.vorname + ' ' + p.name + '. Trotzdem übernehmen?')) return null;
+  }
+  const neu = [], anders = [], schon = [];
+  document.querySelectorAll('#fakte .eingelesen').forEach(el => el.classList.remove('eingelesen'));
+  for (const [k, v] of Object.entries(w)) {
+    const el = $('#a_' + k);
+    if (!el || !v) continue;
+    if ((k === 'ahv' || k === 'iban') && a.hat[k]) { schon.push(AKTE_NAMEN[k]); continue; }
+    const alt = el.value.trim();
+    if (alt === v) continue;
+    if (alt !== '') { anders.push(AKTE_NAMEN[k]); continue; }
+    el.value = v;
+    if (el.value !== v) continue;
+    el.classList.add('eingelesen'); neu.push(AKTE_NAMEN[k]);
+  }
+  const b = $('#a_bemerkung');
+  if (b) {
+    const fehlt = notiz.filter(([stich, text]) => !b.value.toLowerCase().includes(stich) && !b.value.includes(text));
+    if (fehlt.length) { b.value = (b.value.trim() + '\n' + fehlt.map(x => x[1]).join('\n')).trim().slice(0, 1000); b.classList.add('eingelesen'); neu.push(AKTE_NAMEN.bemerkung); }
+  }
+  return { neu, anders, schon };
+}
+function blattZeigen(r, m) {
+  if (!r) return;
+  const teile = [];
+  if (r.neu.length) teile.push('Aus dem Personalblatt übernommen und grün markiert: ' + r.neu.join(', ') + '. Bitte prüfen und unten «Akte speichern» drücken.');
+  else teile.push('Im Personalblatt stehen keine Angaben, die in der Akte noch fehlen.');
+  if (r.anders.length) teile.push('Nicht überschrieben, weil in der Akte schon etwas anderes steht: ' + r.anders.join(', ') + '.');
+  if (r.schon.length) teile.push('Schon erfasst und nicht verändert: ' + r.schon.join(', ') + '.');
+  m.textContent = teile.join(' ');
+  m.className = 'msg ' + (r.neu.length ? 'ok' : 'hinweis');
+  if (r.neu.length) $('#fakte .eingelesen')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function dokDialog(id, danach) {
   const arten = gf() ? Object.keys(DOKART) : DOKART_SELBST;
