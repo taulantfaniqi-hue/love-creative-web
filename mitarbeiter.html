@@ -51,6 +51,7 @@ textarea{min-height:80px}
 .chip{display:inline-block;border-radius:999px;padding:.12rem .6rem;font-size:.76rem;font-weight:600;background:var(--line-s);color:var(--green);white-space:nowrap}
 .chip.ok{background:var(--ok-bg)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.rot{background:var(--mimi);color:var(--rose-d)}
 .msg{border-radius:12px;padding:.6rem .8rem;font-size:.9rem;margin:.6rem 0}
+.linkbtn{background:none;border:0;padding:0;color:var(--green-d);text-decoration:underline;font:inherit;cursor:pointer}
 .msg.err{background:var(--mimi);color:#8a2346}.msg.ok{background:var(--ok-bg);color:var(--green-d)}
 /* Stempelkarte */
 .stempel{text-align:center;padding:1.6rem 1.1rem}
@@ -154,7 +155,7 @@ const FEHLER = {
   'schon-eingestempelt': 'Du bist schon eingestempelt.', 'nicht-eingestempelt': 'Du bist nicht eingestempelt.', 'noch-eingestempelt': 'In diesem Monat ist noch eine Zeit offen. Bitte zuerst ausstempeln.',
   'zeit-ungueltig': 'Beginn und Ende passen nicht zusammen.', 'monat-abgeschlossen': 'Dieser Monat ist abgeschlossen. Die Geschäftsführung kann ihn wieder öffnen.',
   'einladung-ungueltig': 'Dieser Link ist abgelaufen oder schon benutzt. Bitte verlange einen neuen.', 'schon-beantwortet': 'Dieser Einsatz ist schon beantwortet.',
-  'schon-eingerichtet': 'Die App ist schon eingerichtet.', 'host-login-falsch': 'Das Host-Login stimmt nicht.', 'eigene-rolle': 'Die eigene Rolle kannst du nicht ändern.',
+  'schon-eingerichtet': 'Die App ist schon eingerichtet.', 'host-login-falsch': 'Das Host-Login stimmt nicht.', 'gf-unklar': 'Es gibt mehrere Konten der Geschäftsführung. Gib die E-Mail eines davon ein.', 'eigene-rolle': 'Die eigene Rolle kannst du nicht ändern.',
   'ahv-ungueltig': 'Die AHV-Nummer stimmt nicht. Sie hat 13 Ziffern und beginnt mit 756.', 'iban-ungueltig': 'Die IBAN stimmt nicht. Bitte prüfe sie.',
   'datum-ungueltig': 'Das Datum stimmt nicht.', 'lohn-ungueltig': 'Bitte gib den Lohn als Betrag ein, zum Beispiel 30.00.',
   'datei-typ': 'Erlaubt sind PDF, JPG und PNG.', 'datei-zu-gross': 'Die Datei ist zu gross. Erlaubt sind höchstens 4 MB.', 'zu-viele-dateien': 'Für diese Person sind schon 40 Dokumente abgelegt.',
@@ -280,14 +281,36 @@ function zeigeVergessen(email) {
       <div class="msg err hidden" role="alert" id="err"></div>
       <button class="btn" style="width:100%">Link schicken</button>
     </form>
-    <p style="text-align:center"><button type="button" class="btn sec" id="zurueck">Zurück zur Anmeldung</button></p>`);
+    <p style="text-align:center"><button type="button" class="btn sec" id="zurueck">Zurück zur Anmeldung</button></p>
+    <p class="muted" style="text-align:center;margin-top:1.2rem">Geschäftsführung ohne Mail? <button type="button" class="linkbtn" id="hostweg">Zugang mit dem Host-Login wiederherstellen</button></p>`);
   $('#zurueck').onclick = () => zeigeLogin();
+  $('#hostweg').onclick = () => zeigeHostWeg($('#e').value);
   $('#f').addEventListener('submit', async ev => {
     ev.preventDefault(); const fd = new FormData(ev.target);
     try {
       const r = await api('passwort_vergessen', { email: fd.get('email') });
       $('#f').outerHTML = '<div class="card"><div class="msg ok" role="status">Falls diese Adresse bei uns hinterlegt ist, kommt in wenigen Minuten eine E-Mail mit einem Link. Er gilt ' + r.minuten + ' Minuten und nur einmal. Schau auch im Spam-Ordner nach.</div></div>';
     } catch (e) { const m = $('#err'); m.textContent = meldung(e); m.classList.remove('hidden'); }
+  });
+}
+function zeigeHostWeg(email) {
+  document.body.style.paddingBottom = '0';
+  app.innerHTML = rahmenLeer(`<h1>Zugang wiederherstellen</h1><p class="sub">Nur für die Geschäftsführung. Mit dem Login des Host-Bereichs setzt du E-Mail und Passwort deines Kontos neu.</p>
+    <form class="card" id="f">
+      <div class="grid2"><div class="feld"><label>Host-Benutzer</label><input name="host_user" autocomplete="off" required></div><div class="feld"><label>Host-Passwort</label><input name="host_pass" type="password" autocomplete="off" required></div></div>
+      <div class="feld"><label>E-Mail für dein Konto</label><input name="email" type="email" autocomplete="username" required value="${esc(email || '')}"></div>
+      <div class="feld"><label>Neues Passwort (mindestens 10 Zeichen)</label><input name="pass" type="password" autocomplete="new-password" minlength="10" required></div>
+      <div class="feld"><label>Passwort wiederholen</label><input name="pass2" type="password" autocomplete="new-password" required></div>
+      <div class="msg err hidden" role="alert" id="err"></div>
+      <button class="btn" style="width:100%">Speichern und anmelden</button>
+    </form>
+    <p style="text-align:center"><button type="button" class="btn sec" id="zurueck">Zurück zur Anmeldung</button></p>`);
+  $('#zurueck').onclick = () => zeigeLogin();
+  $('#f').addEventListener('submit', async ev => {
+    ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target)); const m = $('#err');
+    if (d.pass !== d.pass2) { m.textContent = 'Die beiden Passwörter sind nicht gleich.'; m.classList.remove('hidden'); return; }
+    try { const r = await api('gf_zuruecksetzen', { host_user: d.host_user, host_pass: d.host_pass, email: d.email, pass: d.pass }); merke(r.sitzung, false); await ladeIch(); zeige(); }
+    catch (e) { m.textContent = meldung(e); m.classList.remove('hidden'); }
   });
 }
 function zeigeSetup() {
