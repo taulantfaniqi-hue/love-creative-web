@@ -151,7 +151,7 @@ const FEHLER = {
   'nicht-angemeldet': 'Deine Sitzung ist abgelaufen. Bitte melde dich neu an.', 'keine-berechtigung': 'Dafür fehlt dir die Berechtigung.',
   'passwort-zu-kurz': 'Das Passwort braucht mindestens 10 Zeichen.', 'passwort-falsch': 'Das bisherige Passwort stimmt nicht.',
   'pin-ungueltig': 'Die PIN besteht aus 4 bis 6 Ziffern.', 'pin-falsch': 'Die PIN stimmt nicht.', 'keine-pin': 'Für diese Person ist noch keine PIN gesetzt. Sie kann sie in der App unter «Konto» festlegen.',
-  'angaben-fehlen': 'Bitte fülle alle Felder richtig aus.', 'email-vergeben': 'Diese E-Mail-Adresse ist schon vergeben.',
+  'angaben-fehlen': 'Bitte fülle alle Felder richtig aus.', 'email-vergeben': 'Diese E-Mail-Adresse ist schon vergeben.', 'email-fehlt': 'Bitte gib deine E-Mail-Adresse richtig ein.',
   'schon-eingestempelt': 'Du bist schon eingestempelt.', 'nicht-eingestempelt': 'Du bist nicht eingestempelt.', 'noch-eingestempelt': 'In diesem Monat ist noch eine Zeit offen. Bitte zuerst ausstempeln.',
   'zeit-ungueltig': 'Beginn und Ende passen nicht zusammen.', 'monat-abgeschlossen': 'Dieser Monat ist abgeschlossen. Die Geschäftsführung kann ihn wieder öffnen.',
   'einladung-ungueltig': 'Dieser Link ist abgelaufen oder schon benutzt. Bitte verlange einen neuen.', 'schon-beantwortet': 'Dieser Einsatz ist schon beantwortet.',
@@ -335,8 +335,9 @@ async function zeigeEinladung(tok) {
   let info;
   try { info = await api('einladung_info', { einladung: tok }); }
   catch (e) { app.innerHTML = rahmenLeer('<h1>Einladung</h1><div class="msg err" role="alert">' + esc(meldung(e)) + '</div><a class="btn" href="mitarbeiter.html">Zur Anmeldung</a>'); return; }
-  app.innerHTML = rahmenLeer(`<h1>${info.vergessen ? 'Neues Passwort' : 'Willkommen, ' + esc(info.vorname)}</h1><p class="sub">Lege ${info.vergessen ? 'ein neues' : 'dein'} Passwort für ${esc(info.email)} fest.</p>
+  app.innerHTML = rahmenLeer(`<h1>${info.vergessen ? 'Neues Passwort' : 'Willkommen, ' + esc(info.vorname)}</h1><p class="sub">${info.email_noetig ? 'Registriere dich mit deiner E-Mail-Adresse und einem Passwort.' : 'Lege ' + (info.vergessen ? 'ein neues' : 'dein') + ' Passwort für ' + esc(info.email) + ' fest.'}</p>
     <form class="card" id="f">
+      ${info.email_noetig ? '<div class="feld"><label>Deine E-Mail-Adresse</label><input name="email" type="email" autocomplete="username" required></div>' : ''}
       <div class="feld"><label>Passwort (mindestens 10 Zeichen)</label><input name="pass" type="password" autocomplete="new-password" minlength="10" required></div>
       <div class="feld"><label>Passwort wiederholen</label><input name="pass2" type="password" autocomplete="new-password" required></div>
       <div class="feld"><label>PIN für das Studio-Gerät (4 bis 6 Ziffern, freiwillig)</label><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" autocomplete="off"></div>
@@ -346,7 +347,7 @@ async function zeigeEinladung(tok) {
   $('#f').addEventListener('submit', async ev => {
     ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target)); const m = $('#err');
     if (d.pass !== d.pass2) { m.textContent = 'Die beiden Passwörter sind nicht gleich.'; m.classList.remove('hidden'); return; }
-    try { const r = await api('passwort_setzen', { einladung: tok, pass: d.pass, pin: d.pin || '' }); merke(r.sitzung, false); history.replaceState(null, '', location.pathname); await ladeIch(); zeige(); }
+    try { const r = await api('passwort_setzen', { einladung: tok, email: d.email || '', pass: d.pass, pin: d.pin || '' }); merke(r.sitzung, false); history.replaceState(null, '', location.pathname); await ladeIch(); zeige(); }
     catch (e) { m.textContent = meldung(e); m.classList.remove('hidden'); }
   });
 }
@@ -540,7 +541,7 @@ async function vVerwaltung() {
   S.personen = p.personen;
   const istStudio = (() => { try { return !!localStorage.getItem(K_GERAET); } catch (e) { return false; } })();
   inhalt(`<section class="card"><div class="row sp"><h2>Personen</h2><button class="btn klein" id="neu">Person hinzufügen</button></div>
-      <ul class="liste">${p.personen.map(x => `<li><div class="haupt"><b>${esc(x.vorname)} ${esc(x.name)}</b> <span class="chip">${ROLLE[x.rolle]}</span>${x.aktiv ? '' : ' <span class="chip rot">inaktiv</span>'}${x.hat_passwort ? '' : ' <span class="chip warn">noch nicht angemeldet</span>'}<div class="muted">${esc(x.email)}${x.funktion ? ' · ' + esc(x.funktion) : ''}${x.hat_pin ? ' · PIN gesetzt' : ''} · Akte ${x.akte_am ? 'erfasst' : 'leer'}${x.dokumente ? ', ' + x.dokumente + (x.dokumente === 1 ? ' Dokument' : ' Dokumente') : ''}</div></div><div class="row"><button class="btn klein sec" data-akte="${x.id}">Akte</button><button class="btn klein sec" data-edit="${x.id}">Bearbeiten</button><button class="btn klein sec" data-einl="${x.id}">${x.hat_passwort ? 'Passwort-Link' : 'Einladung'}</button></div></li>`).join('')}</ul>
+      <ul class="liste">${p.personen.map(x => `<li><div class="haupt"><b>${esc(x.vorname)} ${esc(x.name)}</b> <span class="chip">${ROLLE[x.rolle]}</span>${x.aktiv ? '' : ' <span class="chip rot">inaktiv</span>'}${x.hat_passwort ? '' : ' <span class="chip warn">noch nicht angemeldet</span>'}<div class="muted">${x.email ? esc(x.email) : 'noch nicht registriert'}${x.funktion ? ' · ' + esc(x.funktion) : ''}${x.hat_pin ? ' · PIN gesetzt' : ''} · Akte ${x.akte_am ? 'erfasst' : 'leer'}${x.dokumente ? ', ' + x.dokumente + (x.dokumente === 1 ? ' Dokument' : ' Dokumente') : ''}</div></div><div class="row"><button class="btn klein sec" data-akte="${x.id}">Akte</button><button class="btn klein sec" data-edit="${x.id}">Bearbeiten</button><button class="btn klein sec" data-einl="${x.id}">${x.hat_passwort ? 'Passwort-Link' : 'Einladung'}</button></div></li>`).join('')}</ul>
     </section>
     <section class="card"><h2>Studio-Gerät</h2>
       <p class="muted" style="margin-bottom:.7rem">Auf einem gemeinsamen Tablet im Studio stempelt das Team mit der persönlichen PIN, ohne eigenes Login.</p>
@@ -560,7 +561,7 @@ async function vVerwaltung() {
 function personDialog(x, danach = vVerwaltung) {
   oeffne(`<h2>${x ? 'Person bearbeiten' : 'Person hinzufügen'}</h2>
     <div class="grid2"><div class="feld"><label>Vorname</label><input name="vorname" value="${x ? esc(x.vorname) : ''}" required></div><div class="feld"><label>Name</label><input name="name" value="${x ? esc(x.name) : ''}" required></div></div>
-    <div class="feld"><label>E-Mail</label><input name="email" type="email" value="${x ? esc(x.email) : ''}" required></div>
+    <div class="feld"><label>E-Mail${x && x.email ? '' : ' (freiwillig, sonst trägt die Person sie selbst ein)'}</label><input name="email" type="email" value="${x ? esc(x.email) : ''}"></div>
     <div class="grid2"><div class="feld"><label>Rolle</label><select name="rolle">${Object.keys(ROLLE).map(k => `<option value="${k}"${(x ? x.rolle : 'team') === k ? ' selected' : ''}>${ROLLE[k]}</option>`).join('')}</select></div><div class="feld"><label>Eintritt</label><input name="eintritt" type="date" value="${x && x.eintritt ? x.eintritt : ''}"></div></div>
     <div class="feld"><label>Funktion</label><input name="funktion" value="${x ? esc(x.funktion) : ''}" maxlength="80" placeholder="zum Beispiel Café und Studio"></div>
     ${x ? `<div class="feld"><label class="check"><input type="checkbox" name="aktiv"${x.aktiv ? ' checked' : ''}> Aktiv (kann sich anmelden und stempeln)</label></div>` : '<p class="muted">Nach dem Speichern erhältst du einen Einladungs-Link für diese Person.</p>'}` + fuss('Speichern', x && x.hat_pin ? '<button class="btn sec" value="pin" formnovalidate style="margin-right:auto">PIN zurücksetzen</button>' : ''),
@@ -572,11 +573,11 @@ function personDialog(x, danach = vVerwaltung) {
 }
 function zeigeLink(person, tok) {
   const link = location.origin + location.pathname + '#einladung=' + tok;
-  const text = 'Hallo ' + person.vorname + '\n\nHier ist dein Link für die Team-App von LOVE Creative. Er gilt 48 Stunden und nur einmal:\n' + link + '\n\nLege damit dein Passwort fest.';
-  oeffne(`<h2>Link für ${esc(person.vorname)}</h2><p class="muted" style="margin-bottom:.7rem">Der Link gilt 48 Stunden und nur einmal. Schicke ihn nur an ${esc(person.email)}.</p>
+  const text = 'Hallo ' + person.vorname + '\n\nHier ist dein Link für die Team-App von LOVE Creative (Stempeluhr, Einsätze, Ferien). Er gilt 7 Tage und nur einmal:\n' + link + '\n\n' + (person.email ? 'Lege damit dein Passwort fest.' : 'Gib damit deine E-Mail-Adresse und ein Passwort ein.') + '\n\nLiebe Grüsse, ' + S.ich.vorname;
+  oeffne(`<h2>Link für ${esc(person.vorname)}</h2><p class="muted" style="margin-bottom:.7rem">Der Link gilt 7 Tage und nur einmal. Schicke ihn nur ${esc(person.vorname)} ${esc(person.name)} selbst, am einfachsten per WhatsApp.</p>
     <div class="feld"><label>Link</label><textarea readonly id="lk" rows="3">${esc(link)}</textarea></div>
-    <div class="dlgfuss"><button class="btn sec" type="button" id="kop">Link kopieren</button><a class="btn sec" href="mailto:${encodeURIComponent(person.email)}?subject=${encodeURIComponent('Dein Zugang zur Team-App von LOVE Creative')}&body=${encodeURIComponent(text)}">Per E-Mail senden</a><button class="btn" value="zu">Fertig</button></div>`, async () => { });
-  $('#kop').onclick = async () => { try { await navigator.clipboard.writeText(link); $('#kop').textContent = 'Kopiert'; } catch (e) { $('#lk').select(); } };
+    <div class="dlgfuss"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Per WhatsApp senden</a><button class="btn sec" type="button" id="kop">Text kopieren</button><a class="btn sec" href="mailto:${encodeURIComponent(person.email || '')}?subject=${encodeURIComponent('Dein Zugang zur Team-App von LOVE Creative')}&body=${encodeURIComponent(text)}">Per E-Mail senden</a><button class="btn" value="zu">Fertig</button></div>`, async () => { });
+  $('#kop').onclick = async () => { try { await navigator.clipboard.writeText(text); $('#kop').textContent = 'Kopiert'; } catch (e) { $('#lk').select(); } };
 }
 
 /* ---------- Konto ---------- */
