@@ -145,7 +145,7 @@ const API = LOKAL ? 'https://test-api.lovecreative.ch/api/team.php' : 'https://a
 const K_TOKEN = 'love.team.sitzung.v1', K_GERAET = 'love.team.geraet.v1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app'), dlg = $('#dlg');
-const S = { token: null, ich: null, view: 'heute', monat: null, person: null, offen: null, diff: 0, personen: [], test: false, alleAbw: false, antraege: 0 };
+const S = { token: null, ich: null, view: 'heute', monat: null, person: null, offen: null, diff: 0, personen: [], test: false, alleAbw: false, antraege: 0, einst: {} };
 
 const FEHLER = {
   'login-falsch': 'E-Mail oder Passwort stimmt nicht.', 'gesperrt': 'Zu viele Fehlversuche. Bitte in 15 Minuten nochmals versuchen.',
@@ -158,7 +158,7 @@ const FEHLER = {
   'einladung-ungueltig': 'Dieser Link ist abgelaufen oder schon benutzt. Bitte verlange einen neuen.', 'schon-beantwortet': 'Dieser Einsatz ist schon beantwortet.',
   'schon-eingerichtet': 'Die App ist schon eingerichtet.', 'host-login-falsch': 'Das Host-Login stimmt nicht.', 'gf-unklar': 'Es gibt mehrere Konten der Geschäftsführung. Gib die E-Mail eines davon ein.', 'eigene-rolle': 'Die eigene Rolle kannst du nicht ändern.',
   'ahv-ungueltig': 'Die AHV-Nummer stimmt nicht. Sie hat 13 Ziffern und beginnt mit 756.', 'iban-ungueltig': 'Die IBAN stimmt nicht. Bitte prüfe sie.',
-  'datum-ungueltig': 'Das Datum stimmt nicht.', 'lohn-ungueltig': 'Bitte gib den Lohn als Betrag ein, zum Beispiel 30.00.',
+  'datum-ungueltig': 'Das Datum stimmt nicht.', 'zahl-ungueltig': 'Bitte gib eine Zahl ein, zum Beispiel 12.5 oder 30.00.', 'lohn-ungueltig': 'Bitte gib den Lohn als Betrag ein, zum Beispiel 30.00.',
   'blatt-format': 'Diese Datei lässt sich nicht lesen. Bitte das Personalblatt als Word-Datei (.docx) wählen.',
   'datei-typ': 'Erlaubt sind PDF, JPG und PNG.', 'datei-zu-gross': 'Die Datei ist zu gross. Erlaubt sind höchstens 4 MB.', 'zu-viele-dateien': 'Für diese Person sind schon 40 Dokumente abgelegt.',
   'dok-unbekannt': 'Dieses Dokument gibt es nicht mehr.', 'person-unbekannt': 'Diese Person gibt es nicht.', 'abgebrochen': 'Nichts gelöscht.',
@@ -250,7 +250,7 @@ async function start() {
 }
 async function ladeIch() {
   const r = await api('ich');
-  S.ich = r.ich; S.offen = r.offen; S.meineEinsaetze = r.einsaetze;
+  S.ich = r.ich; S.offen = r.offen; S.meineEinsaetze = r.einsaetze; S.einst = r.einstellungen || {};
 }
 const testHinweis = () => S.test ? '<div class="test">Testumgebung · Daten sind nicht echt</div>' : '';
 const rahmenLeer = inhalt => testHinweis() + '<main><div class="gate"><img class="logo" src="assets/logo/logo-dark.png" alt="LOVE Creative" width="84" height="84">' + inhalt + '</div></main>';
@@ -357,17 +357,20 @@ async function zeigeEinladung(tok) {
 /* ---------- Rahmen ---------- */
 function zeige() {
   document.body.style.paddingBottom = '';
-  const tabs = [['heute', 'Heute'], ['zeiten', 'Zeiten'], ['einsaetze', 'Einsätze'], ['abwesenheit', 'Abwesend']];
+  /* Welche Reiter das Team sieht, stellt die Geschäftsführung unter «Einstellungen» ein. Leitung und Geschäftsführung sehen alle. */
+  const sichtbar = chef() || S.einst.reiter_team === undefined ? null : String(S.einst.reiter_team).split(',');
+  const tabs = [['heute', 'Heute'], ['zeiten', 'Zeiten'], ['einsaetze', 'Einsätze'], ['abwesenheit', 'Abwesend']].filter(t => t[0] === 'heute' || !sichtbar || sichtbar.includes(t[0]));
+  if (sichtbar && !['heute', 'konto'].includes(S.view) && !sichtbar.includes(S.view)) S.view = 'heute';
   if (chef()) tabs.push(['team', 'Team']);
   if (gf()) tabs.push(['verwaltung', 'Verwaltung']);
   tabs.push(['konto', 'Konto']);
   app.innerHTML = testHinweis() + `<header class="top"><img src="assets/logo/logo-dark.png" alt="" width="34" height="34"><div class="t">Team</div>
       <div class="wer">${esc(S.ich.vorname)} ${esc(S.ich.name)}<br>${ROLLE[S.ich.rolle]}</div><button id="aus">Abmelden</button></header>
     <main id="inhalt" tabindex="-1"></main>
-    <nav class="tabs" aria-label="Bereiche">${tabs.map(t => `<button data-v="${t[0]}"${S.view === t[0] ? ' aria-current="page"' : ''}>${IC[t[0]]}<span>${t[1]}</span>${t[0] === 'team' && S.antraege ? '<span class="punkt">' + S.antraege + '</span>' : ''}</button>`).join('')}</nav>`;
+    <nav class="tabs" aria-label="Bereiche">${tabs.map(t => `<button data-v="${t[0]}"${S.view === t[0] || (t[0] === 'verwaltung' && ['einstellungen', 'bauplan'].includes(S.view)) ? ' aria-current="page"' : ''}>${IC[t[0]]}<span>${t[1]}</span>${t[0] === 'team' && S.antraege ? '<span class="punkt">' + S.antraege + '</span>' : ''}</button>`).join('')}</nav>`;
   $('#aus').onclick = async () => { try { await api('logout'); } catch (e) { } vergiss(); zeigeLogin(); };
   document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { S.view = b.dataset.v; zeige(); });
-  ({ heute: vHeute, zeiten: vZeiten, einsaetze: vEinsaetze, abwesenheit: vAbwesenheit, team: vTeam, verwaltung: vVerwaltung, konto: vKonto }[S.view] || vHeute)().catch(e => { $('#inhalt').innerHTML = '<div class="msg err" role="alert">' + esc(meldung(e)) + '</div>'; });
+  ({ heute: vHeute, zeiten: vZeiten, einsaetze: vEinsaetze, abwesenheit: vAbwesenheit, team: vTeam, verwaltung: vVerwaltung, konto: vKonto, einstellungen: vEinstellungen, bauplan: vBauplan }[S.view] || vHeute)().catch(e => { $('#inhalt').innerHTML = '<div class="msg err" role="alert">' + esc(meldung(e)) + '</div>'; });
 }
 const inhalt = html => { $('#inhalt').innerHTML = html; };
 let ticker = null;
@@ -381,7 +384,11 @@ async function vHeute() {
     if (S.offen) { const min = Math.max(0, Math.round((n - zuDate(S.offen.beginn)) / 60000)); $('#stSeit').textContent = 'Eingestempelt seit ' + uhr(S.offen.beginn) + ' Uhr · ' + dauer(min) + ' Std.'; }
   };
   const offene = S.meineEinsaetze.filter(e => e.status === 'angeboten'), fix = S.meineEinsaetze.filter(e => e.status === 'angenommen');
-  inhalt(`<section class="card stempel" aria-live="polite">
+  const grenze = (+S.einst.erinnerung_std || 10) * 60;
+  const lange = S.offen && (jetzt() - zuDate(S.offen.beginn)) / 60000 > grenze;
+  inhalt(`${S.einst.text_heute ? `<section class="card"><p style="white-space:pre-line">${esc(S.einst.text_heute)}</p></section>` : ''}
+    ${lange ? `<div class="msg hinweis" role="alert">Du bist seit mehr als ${grenze / 60} Stunden eingestempelt. Hast du vergessen auszustempeln? Dann stempel jetzt aus und melde der Leitung, wann du wirklich aufgehört hast.</div>` : ''}
+    <section class="card stempel" aria-live="polite">
       <div class="uhr" id="stUhr">--:--</div>
       <div class="zustand" id="stSeit">${S.offen ? '' : 'Nicht eingestempelt'}</div>
       <button class="btn${S.offen ? ' rot' : ''}" id="stKnopf">${S.offen ? 'Ausstempeln' : 'Einstempeln'}</button>
@@ -400,7 +407,9 @@ async function stempel(aktion, mehr) {
   catch (e) { const m = $('#stErr'); if (m) { m.textContent = meldung(e); m.classList.remove('hidden'); } throw e; }
 }
 function ausstempeln() {
-  const min = Math.max(0, Math.round((jetzt() - zuDate(S.offen.beginn)) / 60000)), v = pauseVorschlag(min);
+  /* Pause beim Ausstempeln: «vorschlag» nach Arbeitsgesetz, «null» = Feld mit 0, «aus» = ohne Nachfrage ausstempeln. Einstellung der Geschäftsführung. */
+  if (S.einst.pause === 'aus') return stempel('aus', { pause_min: 0 }).catch(() => { });
+  const min = Math.max(0, Math.round((jetzt() - zuDate(S.offen.beginn)) / 60000)), v = S.einst.pause === 'null' ? 0 : pauseVorschlag(min);
   oeffne(`<h2>Ausstempeln</h2><p class="muted" style="margin-bottom:.8rem">Eingestempelt seit ${uhr(S.offen.beginn)} Uhr, das sind ${dauer(min)} Stunden.</p>
     <div class="feld"><label for="pm">Pause in Minuten</label><input id="pm" name="pause_min" type="number" min="0" max="600" step="5" value="${v}" required></div>
     <div class="feld"><label for="nz">Notiz (freiwillig)</label><input id="nz" name="notiz" maxlength="300"></div>` + fuss('Ausstempeln'),
@@ -480,10 +489,19 @@ function einsatzDialog(e) {
     <div class="feld"><label>Tag</label><input name="datum" type="date" value="${e ? e.datum : ''}" min="${iso(jetzt())}" required></div>
     <div class="grid2"><div class="feld"><label>Von</label><input name="von" type="time" value="${e ? e.von : ''}" required></div><div class="feld"><label>Bis</label><input name="bis" type="time" value="${e ? e.bis : ''}" required></div></div>
     <div class="feld"><label>Notiz (zum Beispiel «Kindergeburtstag»)</label><input name="notiz" maxlength="300" value="${e ? esc(e.notiz) : ''}"></div>
+    ${e ? '' : '<div class="feld"><label>Jede Woche wiederholen bis (freiwillig)</label><input name="bis_datum" type="date"><p class="muted" style="margin-top:.25rem">Zum Beispiel für feste Arbeitszeiten: gleicher Wochentag, gleiche Zeit, höchstens ein Jahr.</p></div>'}
     <p class="muted">Die Person sieht den Einsatz in der App und nimmt ihn an oder lehnt ihn ab.</p>` + fuss('Speichern', e ? '<button class="btn rot" value="ab" formnovalidate style="margin-right:auto">Absagen</button>' : ''),
     async (fd, knopf) => {
       if (knopf === 'ab') { await api('einsatz_antwort', { id: e.id, antwort: 'abgesagt' }); return vEinsaetze(); }
-      await api('einsatz_speichern', { id: e ? e.id : 0, staff_id: +fd.get('staff_id'), datum: fd.get('datum'), von: fd.get('von'), bis: fd.get('bis'), notiz: fd.get('notiz') }); vEinsaetze();
+      const daten = { staff_id: +fd.get('staff_id'), von: fd.get('von'), bis: fd.get('bis'), notiz: fd.get('notiz') };
+      const tage = [fd.get('datum')], ende = fd.get('bis_datum');
+      if (!e && ende) {
+        if (ende < tage[0]) throw fehler('datum-ungueltig');
+        const d = zuDate(tage[0]);
+        for (let i = 0; i < 52; i++) { d.setDate(d.getDate() + 7); if (iso(d) > ende) break; tage.push(iso(d)); }
+      }
+      for (const datum of tage) await api('einsatz_speichern', Object.assign({ id: e ? e.id : 0, datum }, daten));
+      vEinsaetze();
     });
 }
 
@@ -512,7 +530,7 @@ async function vTeam() {
   S.antraege = j.offene_antraege;
   const n = jetzt();
   inhalt(`<section class="card"><h2>Jetzt im Studio</h2>
-      ${j.anwesend.length ? `<ul class="liste">${j.anwesend.map(a => { const min = Math.max(0, Math.round((n - zuDate(a.beginn)) / 60000)); return `<li><div class="haupt"><b>${esc(a.vorname)} ${esc(a.name)}</b><div class="muted">seit ${uhr(a.beginn)} Uhr${a.beginn.slice(0, 10) !== iso(n) ? ' (' + datumKurz(a.beginn) + ')' : ''} · ${dauer(min)} Std.</div></div>${min > 780 ? '<span class="chip rot">Ausstempeln vergessen?</span>' : '<span class="chip ok">anwesend</span>'}</li>`; }).join('')}</ul>` : '<p class="muted">Im Moment ist niemand eingestempelt.</p>'}
+      ${j.anwesend.length ? `<ul class="liste">${j.anwesend.map(a => { const min = Math.max(0, Math.round((n - zuDate(a.beginn)) / 60000)); return `<li><div class="haupt"><b>${esc(a.vorname)} ${esc(a.name)}</b><div class="muted">seit ${uhr(a.beginn)} Uhr${a.beginn.slice(0, 10) !== iso(n) ? ' (' + datumKurz(a.beginn) + ')' : ''} · ${dauer(min)} Std.</div></div>${min > (+S.einst.erinnerung_std || 10) * 60 ? '<span class="chip rot">Ausstempeln vergessen?</span>' : '<span class="chip ok">anwesend</span>'}</li>`; }).join('')}</ul>` : '<p class="muted">Im Moment ist niemand eingestempelt.</p>'}
       ${j.heute.length ? `<h3 style="margin-top:1rem">Heute geplant</h3><ul class="liste">${j.heute.map(e => `<li><div class="haupt"><b>${e.von}–${e.bis}</b> · ${esc(e.vorname)} ${esc(e.name)}</div><span class="chip ${e.status === 'angenommen' ? 'ok' : 'warn'}">${e.status}</span></li>`).join('')}</ul>` : ''}
       ${j.offene_antraege ? `<p style="margin-top:.8rem"><button class="btn klein sec" id="zuAbw">${j.offene_antraege} offene${j.offene_antraege === 1 ? 'r Antrag' : ' Anträge'} auf Abwesenheit</button></p>` : ''}
     </section>
@@ -522,7 +540,9 @@ async function vTeam() {
       <tfoot><tr><td>Total</td><td class="z">${dauer(u.personen.reduce((s, p) => s + p.minuten, 0))}</td><td colspan="3"></td></tr></tfoot></table></div>
       <p class="muted" style="margin-top:.6rem">Tippe auf eine Person für die einzelnen Zeiten.</p>
       ${gf() ? '<div class="row" style="margin-top:.8rem"><button class="btn sec" id="csv">Export für die Lohnabrechnung (CSV)</button></div>' : ''}
-    </section>`);
+    </section>
+    ${gf() ? '<section class="card" id="lohnkarte"><h2>Lohn-Übersicht ' + monatText(u.monat) + '</h2><p class="muted">Wird geladen …</p></section>' : ''}`);
+  if (gf()) lohnUebersicht(u.monat).catch(e => { const k = $('#lohnkarte'); if (k) k.innerHTML = '<h2>Lohn-Übersicht</h2><div class="msg err">' + esc(meldung(e)) + '</div>'; });
   $('#mz').onclick = () => { S.monat = monatPlus(S.monat, -1); vTeam(); };
   $('#mv').onclick = () => { S.monat = monatPlus(S.monat, 1); vTeam(); };
   if ($('#zuAbw')) $('#zuAbw').onclick = () => { S.alleAbw = true; S.view = 'abwesenheit'; zeige(); };
@@ -537,12 +557,124 @@ async function vTeam() {
   };
 }
 
+/* ---------- Lohn-Übersicht (Geschäftsführung, im Reiter «Team») ----------
+   Richtwert pro Person und Monat, gerechnet aus den Zeiten und den Lohnangaben der Personalakte:
+   Stundenlohn: Stunden × Ansatz. Monatslohn: Monatslohn, dazu Stunden über dem Soll × Ansatz für Zusatzstunden.
+   Soll im Monat = Sollstunden pro Woche × 52 / 12. */
+const chf = n => n.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const WOCHEN_MONAT = 52 / 12;
+async function lohnUebersicht(monat) {
+  const r = await api('lohnuebersicht', { monat });
+  const k = $('#lohnkarte'); if (!k) return;
+  const z = r.personen.filter(p => p.minuten || p.lohn).map(p => {
+    const std = p.minuten / 60, lohn = +p.lohn || 0, soll = +p.soll_woche || 0, zus = +p.ansatz_zusatz || 0, hinweis = [];
+    let sollM = null, diff = null, betrag = null;
+    if (!p.lohn || !p.lohnart) hinweis.push('Lohn fehlt in der Akte');
+    else if (p.lohnart === 'stunde') betrag = std * lohn;
+    else {
+      betrag = lohn;
+      if (!soll) hinweis.push('Sollstunden fehlen in der Akte');
+      else { sollM = soll * WOCHEN_MONAT; diff = std - sollM; if (diff > 0 && zus) betrag += diff * zus; else if (diff > 0) hinweis.push('Ansatz für Zusatzstunden fehlt'); }
+    }
+    if (p.offen) hinweis.push('eine Zeit ist noch offen');
+    return { p, std, sollM, diff, betrag, hinweis, lohnText: p.lohn ? 'CHF ' + chf(lohn) + (p.lohnart === 'monat' ? ' / Monat' : ' / Std.') : '–' };
+  });
+  const total = z.reduce((s, x) => s + (x.betrag || 0), 0);
+  k.innerHTML = `<h2>Lohn-Übersicht ${monatText(r.monat)}</h2>
+    ${z.length ? `<div class="tw"><table><thead><tr><th>Person</th><th>Lohn</th><th class="z">Stunden</th><th class="z">Soll</th><th class="z">Mehr / weniger</th><th class="z">Betrag brutto</th></tr></thead>
+    <tbody>${z.map(x => `<tr><td><b>${esc(x.p.vorname)} ${esc(x.p.name)}</b>${x.hinweis.length ? '<div class="muted">' + esc(x.hinweis.join(' · ')) + '</div>' : ''}</td><td>${x.lohnText}</td><td class="z">${x.std.toFixed(2)}</td><td class="z">${x.sollM === null ? '–' : x.sollM.toFixed(2)}</td><td class="z">${x.diff === null ? '–' : (x.diff > 0 ? '+' : '') + x.diff.toFixed(2)}</td><td class="z">${x.betrag === null ? '–' : chf(x.betrag)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="5">Total</td><td class="z">${chf(total)}</td></tr></tfoot></table></div>` : '<p class="muted">In diesem Monat gibt es noch keine Stunden und keine Lohnangaben.</p>'}
+    <p class="muted" style="margin-top:.6rem">Richtwert vor Abzügen. Stundenlohn: Stunden × Ansatz. Monatslohn: Monatslohn, dazu die Stunden über dem Soll (Sollstunden pro Woche × 4,33) zum Ansatz für Zusatzstunden. Eintritt, Austritt oder Vertragswechsel im Monat, Ferien, Krankheit und die Abzüge (AHV, Quellensteuer) rechnest du in Comatic. Die Lohnangaben stehen in der Personalakte.</p>
+    ${z.length ? '<div class="row" style="margin-top:.6rem"><button class="btn sec" id="lohncsv">Lohn-Übersicht als CSV</button></div>' : ''}`;
+  if ($('#lohncsv')) $('#lohncsv').onclick = () => {
+    const zahl = n => n === null ? '' : n.toFixed(2).replace('.', ',');
+    const t = [['Vorname', 'Name', 'Lohnart', 'Lohn CHF', 'Stunden', 'Soll Stunden', 'Mehr/weniger', 'Ansatz Zusatzstunden', 'Betrag brutto CHF', 'Hinweis']].concat(z.map(x => [x.p.vorname, x.p.name, x.p.lohnart === 'monat' ? 'Monatslohn' : x.p.lohnart === 'stunde' ? 'Stundenlohn' : '', x.p.lohn ? zahl(+x.p.lohn) : '', zahl(x.std), zahl(x.sollM), zahl(x.diff), x.p.ansatz_zusatz ? zahl(+x.p.ansatz_zusatz) : '', zahl(x.betrag), x.hinweis.join(' · ')]));
+    const csv = '﻿' + t.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'LOVE-Lohn-Uebersicht-' + r.monat + '.csv'; a.click(); URL.revokeObjectURL(a.href);
+  };
+}
+
+/* ---------- Einstellungen (Geschäftsführung) ----------
+   Was hier steht, ändert die Geschäftsführung selbst. Gespeichert wird auf dem Server (Tabelle staff_einstellung);
+   jede Person bekommt die Werte mit «ich». Neue Einstellung: in team.php bei TEAM_EINST und einstellungen_speichern
+   ergänzen, hier ein Feld dazu, dann dort verwenden, wo sie wirken soll (S.einst.name). */
+const REITER_TEXT = { zeiten: 'Zeiten – eigene Stunden ansehen, Monat bestätigen', einsaetze: 'Einsätze – Einsatzplan, Einsätze annehmen', abwesenheit: 'Abwesend – Ferien und Abwesenheiten beantragen' };
+async function vEinstellungen() {
+  const r = await api('einstellungen'), e = r.einstellungen, reiter = String(e.reiter_team).split(',');
+  const wahl = (name, opts) => `<select name="${name}" id="e_${name}">${opts.map(o => `<option value="${o[0]}"${String(e[name]) === o[0] ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  inhalt(`<p class="nichtdruck" style="margin-bottom:.8rem"><button class="btn klein sec" id="zur">‹ Zurück</button></p>
+    <form id="feinst" novalidate>
+    <section class="card"><h2>Was das Team sieht</h2>
+      <p class="muted" style="margin-bottom:.7rem">«Heute» und «Konto» sieht jede Person. Leitung und Geschäftsführung sehen immer alle Reiter.</p>
+      ${Object.keys(REITER_TEXT).map(k => `<label class="check" style="margin:.3rem 0"><input type="checkbox" name="reiter" value="${k}"${reiter.includes(k) ? ' checked' : ''}> ${REITER_TEXT[k]}</label>`).join('')}
+      <div class="feld" style="margin-top:.8rem"><label for="e_text_heute">Hinweis auf der Startseite «Heute» (freiwillig)</label><textarea id="e_text_heute" name="text_heute" maxlength="500" placeholder="zum Beispiel: Bitte beim Schichtende die Kasse zählen.">${esc(e.text_heute)}</textarea></div>
+    </section>
+    <section class="card"><h2>Stempeluhr</h2>
+      <div class="feld"><label for="e_pause">Pause beim Ausstempeln</label>${wahl('pause', [['vorschlag', 'Vorschlag nach Arbeitsgesetz (ab 5½ Std. 15 Min., ab 7 Std. 30 Min., ab 9 Std. 60 Min.)'], ['null', 'Feld mit 0 Minuten, die Person trägt die Pause selbst ein'], ['aus', 'Nicht fragen, ohne Pause ausstempeln']])}</div>
+      <div class="feld"><label for="e_rundung_min">Stempelzeiten runden</label>${wahl('rundung_min', [['1', 'Nicht runden (genau auf die Minute)'], ['5', 'Auf 5 Minuten'], ['10', 'Auf 10 Minuten'], ['15', 'Auf 15 Minuten']])}
+        <p class="muted" style="margin-top:.25rem">Gerundet wird zur nächsten Marke, also weder zugunsten noch zulasten der Person. Gilt für neue Stempelungen.</p></div>
+      <div class="feld"><label for="e_erinnerung_std">Hinweis «Ausstempeln vergessen?» nach so vielen Stunden</label><input id="e_erinnerung_std" name="erinnerung_std" type="number" min="4" max="24" step="1" value="${esc(e.erinnerung_std)}"></div>
+    </section>
+    <section class="card"><div class="row sp"><button class="btn">Einstellungen speichern</button><span class="muted">Jede Änderung steht im Protokoll.</span></div><div class="msg hidden" role="status" id="meinst"></div></section>
+    </form>
+    <section class="card"><h2>Lohn pro Person</h2><p class="muted">Stundenansatz oder Monatslohn, Sollstunden pro Woche und den Ansatz für Zusatzstunden trägst du in der Personalakte ein: Verwaltung → Akte → «Anstellung und Lohn». Daraus rechnet die Lohn-Übersicht im Reiter «Team».</p></section>`);
+  $('#zur').onclick = () => { S.view = 'verwaltung'; zeige(); };
+  $('#feinst').onsubmit = async ev => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target), m = $('#meinst');
+    const einstellungen = { reiter_team: fd.getAll('reiter').join(','), text_heute: fd.get('text_heute'), pause: fd.get('pause'), rundung_min: fd.get('rundung_min'), erinnerung_std: fd.get('erinnerung_std') };
+    try {
+      const x = await api('einstellungen_speichern', { einstellungen });
+      await ladeIch();
+      m.textContent = x.geaendert.length ? 'Gespeichert. Gilt ab sofort für alle.' : 'Es gab nichts zu ändern.'; m.className = 'msg ok';
+    } catch (e) { m.textContent = meldung(e); m.className = 'msg err'; }
+  };
+}
+
+/* ---------- Bauplan: «So ist die App gebaut» ---------- */
+async function vBauplan() {
+  const t = (kopf, zeilen) => `<div class="tw"><table><thead><tr>${kopf.map(k => '<th>' + k + '</th>').join('')}</tr></thead><tbody>${zeilen.map(z => '<tr>' + z.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('')}</tbody></table></div>`;
+  inhalt(`<p class="nichtdruck" style="margin-bottom:.8rem"><button class="btn klein sec" id="zur">‹ Zurück</button></p>
+    <section class="card"><h2>So ist die Team-App gebaut</h2>
+      <p>Die App läuft unter <b>lovecreative.ch/mitarbeiter.html</b> im Browser und lässt sich auf Handy und PC wie eine App installieren. Die Daten liegen auf dem Server von Infomaniak. Personalakten und Dokumente sind dort verschlüsselt.</p></section>
+    <section class="card"><h2>Die Reiter</h2>${t(['Reiter', 'Was er macht', 'Wer ihn sieht'], [
+      ['Heute', 'Stempeluhr, Hinweis der Geschäftsführung, angebotene und nächste Einsätze', 'alle'],
+      ['Zeiten', 'Stunden eines Monats, nachtragen und korrigieren, Monat bestätigen und abschliessen, drucken', 'alle (Team nur eigene, abschaltbar)'],
+      ['Einsätze', 'Einsatzplan der nächsten vier Wochen, Einsätze anbieten (auch jede Woche), annehmen, ablehnen', 'alle (abschaltbar)'],
+      ['Abwesend', 'Ferien und Abwesenheiten beantragen und bewilligen', 'alle (abschaltbar)'],
+      ['Team', 'Wer gerade da ist, Monat im Überblick, Export, Lohn-Übersicht', 'Leitung und Geschäftsführung; Lohn nur Geschäftsführung'],
+      ['Verwaltung', 'Personen, Einladungen, Personalakten, Studio-Gerät, Protokoll, Einstellungen, dieser Bauplan', 'Geschäftsführung'],
+      ['Konto', 'eigenes Passwort, PIN fürs Studio-Gerät, eigene Personalakte', 'alle']])}</section>
+    <section class="card"><h2>Was du selbst änderst, ohne Programmierung</h2><ul style="margin-left:1.1rem;line-height:1.7">
+      <li>Personen hinzufügen, Rolle und Funktion ändern, deaktivieren, Einladung per WhatsApp schicken</li>
+      <li>Personalakte: Adresse, AHV, IBAN, Lohn, Sollstunden, Ansatz für Zusatzstunden, Dokumente; «Personalblatt einlesen» füllt sie aus der Word-Datei</li>
+      <li>Ob eine Mitarbeiterin ein Dokument sieht (zum Beispiel Lohnabrechnung)</li>
+      <li>Unter «Einstellungen»: welche Reiter das Team sieht, Hinweis auf «Heute», Pause beim Ausstempeln, Rundung, Hinweis «Ausstempeln vergessen?»</li>
+      <li>Zeiten korrigieren, Monate abschliessen und wieder öffnen, Einsätze planen</li></ul></section>
+    <section class="card"><h2>Was eine Programmänderung braucht</h2>
+      <p>Neue Reiter, neue Felder, andere Berechnungen oder ein anderes Aussehen. Das bestellst du bei Claude, am besten so:</p>
+      <p style="margin:.6rem 0;padding:.6rem .8rem;background:var(--ok-bg);border-radius:12px">«In der Team-App, Reiter <i>…</i>, soll <i>…</i>. Wer soll es sehen: <i>…</i>.»</p>
+      <p>Claude baut es zuerst in der Testumgebung, zeigt es dir und stellt es erst nach deinem Ja online.</p></section>
+    <section class="card"><h2>Rollen</h2>${t(['Rolle', 'Darf'], [
+      ['Geschäftsführung', 'alles, auch Personen, Personalakten, Lohn, Einstellungen und Protokoll'],
+      ['Leitung', 'Zeiten des Teams sehen und korrigieren, Einsätze planen, Abwesenheiten bewilligen; keine Löhne und keine Akten'],
+      ['Team', 'eigene Zeiten, eigene Einsätze und Abwesenheiten, eigene Akte; sieht von den anderen nur angenommene Einsätze']])}</section>
+    <section class="card"><h2>Wo die Teile liegen</h2>${t(['Teil', 'Ort'], [
+      ['App (Bildschirme)', 'Datei mitarbeiter.html im Projekt love-claude, veröffentlicht auf lovecreative.ch'],
+      ['Server (Regeln und Daten)', 'Infomaniak, Ordner /api, Datei team.php; Kopie im Projekt unter server/aktuell'],
+      ['Testumgebung', 'test-api.lovecreative.ch mit eigener Datenbank; dort wird jede Änderung zuerst geprüft'],
+      ['Schlüssel der Personalakten', 'nur auf dem Server (team-schluessel.php), nie in der Datenbank und nie im Projekt'],
+      ['Sicherung', 'jede Nacht automatisch bei Infomaniak']])}</section>`);
+  $('#zur').onclick = () => { S.view = 'verwaltung'; zeige(); };
+}
+
 /* ---------- Verwaltung (Geschäftsführung) ---------- */
 async function vVerwaltung() {
   const [p, g, l] = await Promise.all([api('personen'), api('geraete'), api('protokoll')]);
   S.personen = p.personen;
   const istStudio = (() => { try { return !!localStorage.getItem(K_GERAET); } catch (e) { return false; } })();
-  inhalt(`<section class="card"><div class="row sp"><h2>Personen</h2><button class="btn klein" id="neu">Person hinzufügen</button></div>
+  inhalt(`<section class="card"><div class="row sp"><div class="haupt"><h2>Einstellungen</h2><p class="muted">Reiter, Pausen, Rundung, Erinnerung und Texte selbst einstellen. Dazu der Bauplan der App.</p></div><div class="row"><button class="btn klein sec" id="zuBau">So ist die App gebaut</button><button class="btn klein" id="zuEinst">Einstellungen</button></div></div></section>
+    <section class="card"><div class="row sp"><h2>Personen</h2><button class="btn klein" id="neu">Person hinzufügen</button></div>
       <ul class="liste">${p.personen.map(x => `<li><div class="haupt"><b>${esc(x.vorname)} ${esc(x.name)}</b> <span class="chip">${ROLLE[x.rolle]}</span>${x.aktiv ? '' : ' <span class="chip rot">inaktiv</span>'}${x.hat_passwort ? '' : ' <span class="chip warn">noch nicht angemeldet</span>'}<div class="muted">${x.email ? esc(x.email) : 'noch nicht registriert'}${x.funktion ? ' · ' + esc(x.funktion) : ''}${x.hat_pin ? ' · PIN gesetzt' : ''} · Akte ${x.akte_am ? 'erfasst' : 'leer'}${x.dokumente ? ', ' + x.dokumente + (x.dokumente === 1 ? ' Dokument' : ' Dokumente') : ''}</div></div><div class="row"><button class="btn klein sec" data-akte="${x.id}">Akte</button><button class="btn klein sec" data-edit="${x.id}">Bearbeiten</button><button class="btn klein sec" data-einl="${x.id}">${x.hat_passwort ? 'Passwort-Link' : 'Einladung'}</button></div></li>`).join('')}</ul>
     </section>
     <section class="card"><h2>Studio-Gerät</h2>
@@ -552,6 +684,8 @@ async function vVerwaltung() {
     </section>
     <section class="card"><h2>Protokoll</h2><div class="tw" style="max-height:340px;overflow-y:auto"><table><thead><tr><th>Wann</th><th>Wer</th><th>Was</th><th>Einzelheiten</th></tr></thead><tbody>${l.protokoll.map(x => `<tr><td style="white-space:nowrap">${datumKurz(x.ts)} ${uhr(x.ts)}</td><td>${esc(x.vorname || '–')}</td><td>${esc(x.aktion)}</td><td class="muted">${esc(x.detail)}</td></tr>`).join('')}</tbody></table></div></section>`);
   $('#neu').onclick = () => personDialog(null);
+  $('#zuEinst').onclick = () => { S.view = 'einstellungen'; zeige(); };
+  $('#zuBau').onclick = () => { S.view = 'bauplan'; zeige(); };
   if ($('#zuStudio')) $('#zuStudio').onclick = () => setTimeout(() => location.reload(), 50);
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => personDialog(p.personen.find(x => x.id === +b.dataset.edit)));
   document.querySelectorAll('[data-akte]').forEach(b => b.onclick = () => zeigAkte(+b.dataset.akte, vVerwaltung));
@@ -651,10 +785,11 @@ async function vAkte(id, zurueck) {
       ${darf ? `<div class="grid2">${feld('vertragsart', 'Vertragsart', 'maxlength="80" list="vertragsarten" autocomplete="off"')}${feld('pensum', 'Pensum', 'maxlength="80" placeholder="zum Beispiel nach Einsatzplan" autocomplete="off"')}</div>
         <datalist id="vertragsarten"><option value="Einsatzvertrag im Stundenlohn (L-GAV)"><option value="Unbefristeter Arbeitsvertrag (L-GAV)"><option value="Befristeter Arbeitsvertrag (L-GAV)"></datalist>
         <div class="grid2">${wahl('lohnart', 'Lohnart', [['stunde', 'Stundenlohn'], ['monat', 'Monatslohn']])}${feld('lohn', 'Lohn brutto in CHF', 'inputmode="decimal" maxlength="12" placeholder="zum Beispiel 30.00" autocomplete="off"')}</div>
+        <div class="grid2">${feld('soll_woche', 'Sollstunden pro Woche', 'inputmode="decimal" maxlength="6" placeholder="bei Monatslohn, zum Beispiel 12.5" autocomplete="off"')}${feld('ansatz_zusatz', 'Ansatz für Zusatzstunden in CHF', 'inputmode="decimal" maxlength="12" placeholder="zum Beispiel 30.00" autocomplete="off"')}</div>
         ${feld('lohn_hinweis', 'Hinweis zum Lohn', 'maxlength="200" placeholder="zum Beispiel inklusive Ferien, Feiertage und 13. Monatslohn" autocomplete="off"')}
         <div class="grid2">${feld('austritt', 'Austritt', 'type="date"')}<div></div></div>
         <div class="feld"><label for="a_bemerkung">Interne Bemerkung</label><textarea id="a_bemerkung" name="bemerkung" maxlength="1000">${esc(f.bemerkung)}</textarea><p class="muted" style="margin-top:.25rem">Dieses Feld sieht nur die Geschäftsführung.</p></div>`
-      : zeile('Vertragsart', f.vertragsart) + zeile('Pensum', f.pensum) + zeile('Lohn brutto', lohnText) + (f.lohn_hinweis ? zeile('Hinweis', f.lohn_hinweis) : '') + (f.austritt ? zeile('Austritt', datumCH(f.austritt)) : '') + '<p class="muted" style="margin-top:.6rem">Diese Angaben trägt die Geschäftsführung ein.</p>'}
+      : zeile('Vertragsart', f.vertragsart) + zeile('Pensum', f.pensum) + (f.soll_woche ? zeile('Sollstunden pro Woche', f.soll_woche) : '') + zeile('Lohn brutto', lohnText) + (f.lohn_hinweis ? zeile('Hinweis', f.lohn_hinweis) : '') + (f.austritt ? zeile('Austritt', datumCH(f.austritt)) : '') + '<p class="muted" style="margin-top:.6rem">Diese Angaben trägt die Geschäftsführung ein.</p>'}
     </section>
     <section class="card nichtdruck"><div class="row sp"><button class="btn">Akte speichern</button><span class="muted">${a.geaendert_am ? 'Zuletzt geändert am ' + datumCH(a.geaendert_am) + (a.geaendert_von ? ' von ' + esc(a.geaendert_von) : '') : 'Noch nichts gespeichert'}</span></div>
       <div class="msg hidden" role="status" id="makte"></div></section>
@@ -700,7 +835,7 @@ async function vAkte(id, zurueck) {
      steht in blattAuswerten(); dort lassen sich weitere Bezeichnungen ergänzen.
    - Felder mit einem anderen Wert werden nicht überschrieben, sondern nur gemeldet.
    - «offen», «–» und «noch keiner» gelten als leer. */
-const AKTE_NAMEN = { geburtsdatum: 'Geburtsdatum', strasse: 'Strasse', plz: 'PLZ', ort: 'Ort', telefon: 'Telefon', zivilstand: 'Zivilstand', kinder: 'Kinder', nationalitaet: 'Nationalität', bewilligung: 'Aufenthalt', notfall_name: 'Notfallkontakt', notfall_telefon: 'Telefon Notfallkontakt', ahv: 'AHV-Nummer', iban: 'IBAN', vertragsart: 'Vertragsart', pensum: 'Pensum', lohnart: 'Lohnart', lohn: 'Lohn', lohn_hinweis: 'Hinweis zum Lohn', bemerkung: 'Interne Bemerkung' };
+const AKTE_NAMEN = { geburtsdatum: 'Geburtsdatum', strasse: 'Strasse', plz: 'PLZ', ort: 'Ort', telefon: 'Telefon', zivilstand: 'Zivilstand', kinder: 'Kinder', nationalitaet: 'Nationalität', bewilligung: 'Aufenthalt', notfall_name: 'Notfallkontakt', notfall_telefon: 'Telefon Notfallkontakt', ahv: 'AHV-Nummer', iban: 'IBAN', vertragsart: 'Vertragsart', pensum: 'Pensum', lohnart: 'Lohnart', lohn: 'Lohn', lohn_hinweis: 'Hinweis zum Lohn', soll_woche: 'Sollstunden pro Woche', bemerkung: 'Interne Bemerkung' };
 async function docxXml(datei) {
   const buf = new Uint8Array(await datei.arrayBuffer()), dv = new DataView(buf.buffer);
   let e = buf.length - 22;
@@ -776,6 +911,7 @@ function blattAuswerten(zeilen) {
       const s = letzter(v);
       w.vertragsart = s.split(',')[0].replace(':', ',').trim().slice(0, 80);
       if ((m = /\d+(?:[.,]\d+)?½?\s*Std\.?\s*\/\s*Woche(?:\s*\([^)]*\))?/i.exec(s) || /\d{1,3}\s*%/.exec(s))) w.pensum = m[0];
+      if ((m = /(\d+(?:[.,]\d+)?)(½?)\s*Std\.?\s*\/\s*Woche/i.exec(s))) w.soll_woche = String(+m[1].replace(',', '.') + (m[2] ? 0.5 : 0));
       else if ((m = /nach\s+(Arbeits|Einsatz)plan/i.exec(s))) w.pensum = m[0];
     }
     else if (k === 'pensum') w.pensum = v.slice(0, 80);
