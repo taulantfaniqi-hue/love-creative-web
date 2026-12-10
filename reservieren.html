@@ -258,11 +258,11 @@ window.LOVE_EN = {
 </footer>
 
 <script src="assets/js/love-data.js?v=f962e5d3"></script>
-<script src="assets/js/love-site.js?v=wood-workshop-nav-20261121"></script>
+<script src="assets/js/love-site.js?v=d7ade070"></script>
 <script src="assets/js/love-cloud.js?v=a1c36180"></script>
 <script src="assets/js/love-account.js?v=fc6fd658"></script>
 <script src="assets/js/love-pay.js?v=67a0bb98"></script>
-<script src="assets/js/love-widget.js?v=c48d7914"></script>
+<script src="assets/js/love-widget.js?v=4d607ed9"></script>
 <script src="assets/js/love-special-request.js?v=5097c17d"></script>
 <script>
 (() => {
@@ -293,7 +293,7 @@ function zeigeSchluss() {
 function drawSlots() {
   const d = $('#rDate').value;
   const offen = T.slotsFor(d);
-  if (T.isHoliday(d)) {
+  if (T.isTableHoliday(d)) {
     slot = '';
     slotGrid.innerHTML = `<p class="hint" style="grid-column:1/-1;margin:0">${LoveSite.lang() === 'en' ? 'Closed on Zurich public holidays. Please choose another date.' : 'An Zürcher gesetzlichen Feiertagen geschlossen. Bitte wähle ein anderes Datum.'}</p>`;
     if ($('#kinoHint')) $('#kinoHint').classList.add('hidden');
@@ -350,7 +350,7 @@ $('#resForm').addEventListener('submit', e => {
   const name = $('#rName').value.trim(), email = $('#rEmail').value.trim();
   const persons = Number($('#rPersons').value), date = $('#rDate').value;
   if (!date) { err.textContent = t('err.date'); return; }
-  if (T.isHoliday(date) || !T.slotsFor(date).includes(slot) || LoveSite.slotAlreadyStarted(date, slot)) { err.textContent = LoveSite.lang() === 'en' ? 'This date or time is not available — please choose another.' : 'Dieses Datum oder Zeitfenster ist nicht verfügbar — bitte wähle ein anderes.'; return; }
+  if (T.isTableHoliday(date) || !T.slotsFor(date).includes(slot) || LoveSite.slotAlreadyStarted(date, slot)) { err.textContent = LoveSite.lang() === 'en' ? 'This date or time is not available — please choose another.' : 'Dieses Datum oder Zeitfenster ist nicht verfügbar — bitte wähle ein anderes.'; return; }
   if (!slot) { err.textContent = t('err.slot'); return; }
   if (!persons || persons > 10) { err.textContent = t('err.persons'); return; }
   if (!name || !validEmail(email)) { err.textContent = t('err.required'); return; }

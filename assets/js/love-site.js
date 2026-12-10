@@ -58,6 +58,7 @@ Object.values(OEFFNUNG).forEach(t => { if (t) t.slots = startfenster(t.von, t.bi
 /* Sonderöffnungen: an einem sonst geschlossenen Tag offen — Datum → Öffnungszeit.
    Beispiel: '2026-10-15': { von: '12:00', bis: '20:00' }. Vergangene Einträge schaden nicht. */
 const SONDEROEFFNUNG = {
+  '2026-12-26': { von: '13:00', bis: '19:00', tischeAmFeiertag: true }
 };
 /* Geschlossene Tage (Mo/Di/Do): private Keramik-Sessions ab 6 Personen.
    Die Servicegebühr (CHF 25 p. P.) wird online vorbezahlt; die Keramikstücke
@@ -90,9 +91,11 @@ function isHoliday(dateISO) {
   const year = Number(dateISO.slice(0, 4));
   return year >= 1583 && holidaysForYear(year).has(dateISO);
 }
+/* Eine ausdrücklich freigegebene Sonderöffnung gilt nur für Tischreservationen. */
+const isTableHoliday = dateISO => isHoliday(dateISO) && SONDEROEFFNUNG[dateISO]?.tischeAmFeiertag !== true;
 const wochentag = dateISO => new Date(dateISO + 'T12:00:00').getDay();
 /* Öffnungszeit an diesem Datum: Sonderöffnung vor Wochentag; null = geschlossen */
-const tagInfo = dateISO => (dateISO && !isHoliday(dateISO) ? (SONDEROEFFNUNG[dateISO] || OEFFNUNG[wochentag(dateISO)] || null) : null);
+const tagInfo = dateISO => (dateISO && !isTableHoliday(dateISO) ? (SONDEROEFFNUNG[dateISO] || OEFFNUNG[wochentag(dateISO)] || null) : null);
 /* Hat das Studio an diesem Datum offen? */
 const isOpen = dateISO => !!tagInfo(dateISO);
 /* Die Startzeiten dieses Tages — an geschlossenen Tagen eine leere Liste */
@@ -161,7 +164,7 @@ function occupancy(dateISO, slot, bookings) {
 }
 
 window.LoveTables = { ROOMS, SLOTS, KINO_SLOT, KINO_AKTIV, INVENTORY, OEFFNUNG, SONDEROEFFNUNG, allTables, capacity, suggest,
-  candidates, isKinoSlot, occupancy, isHoliday, isOpen, slotsFor, slotLength, tagInfo, intervall, schliesstVorher,
+  candidates, isKinoSlot, occupancy, isHoliday, isTableHoliday, isOpen, slotsFor, slotLength, tagInfo, intervall, schliesstVorher,
   PRIVAT_SLOTS, PRIVAT_MIN, PRIVAT_GEBUEHR };
 
 /* ═══════════ i18n ═══════════ */
