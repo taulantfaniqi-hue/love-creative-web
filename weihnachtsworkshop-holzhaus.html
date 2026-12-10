@@ -254,7 +254,10 @@
   $('#wood-date').textContent = fmtDate(ev.date); $('#wood-date').setAttribute('datetime', ev.date);
   $('#wood-date2').textContent = fmtDate(ev.date);
   $('#wood-time').textContent = zeit; $('#wood-time2').textContent = zeit;
-  $('#wood-cap').textContent = ev.capacity + (lang === 'en' ? ' places in total' : ' Plätze insgesamt');
+  // Display the public seating total for this specific workshop; checkout still uses live availability.
+  const displayCapacity = ev.date === '2026-12-13' && ev.capacity === 18 && (remaining === null || remaining <= 15)
+   ? 15 : ev.capacity;
+  $('#wood-cap').textContent = displayCapacity + (lang === 'en' ? ' places in total' : ' Plätze insgesamt');
   $('#wood-price').textContent = chf(ev.price_cents);
   if (ev.info) $('#wood-info').textContent = ev.info;
   if (ev.description) $('#wood-desc').textContent = ev.description;
@@ -265,7 +268,9 @@
    seats.className = 'wood-seats out';
    btn.disabled = true; btn.style.opacity = .5;
   } else {
-   seats.textContent = (lang === 'en' ? 'Still available: ' : 'Noch frei: ') + remaining + (lang === 'en' ? ' of ' : ' von ') + ev.capacity + (lang === 'en' ? ' places' : ' Plätzen');
+   seats.textContent = lang === 'en'
+    ? remaining + ' of ' + displayCapacity + ' spots available'
+    : 'Noch ' + remaining + ' von ' + displayCapacity + ' Plätzen frei';
    seats.className = 'wood-seats' + (remaining <= 4 ? ' low' : '');
    btn.disabled = false; btn.style.opacity = 1;
   }
