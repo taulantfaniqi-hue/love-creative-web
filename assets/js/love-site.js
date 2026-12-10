@@ -58,7 +58,12 @@ Object.values(OEFFNUNG).forEach(t => { if (t) t.slots = startfenster(t.von, t.bi
 /* Sonderöffnungen: an einem sonst geschlossenen Tag offen — Datum → Öffnungszeit.
    Beispiel: '2026-10-15': { von: '12:00', bis: '20:00' }. Vergangene Einträge schaden nicht. */
 const SONDEROEFFNUNG = {
-  '2026-12-26': { von: '13:00', bis: '19:00', tischeAmFeiertag: true }
+  '2026-12-23': { von: '13:00', bis: '18:00' },
+  '2026-12-26': { von: '13:00', bis: '18:00', tischeAmFeiertag: true },
+  '2026-12-27': { von: '13:00', bis: '18:00' },
+  '2026-12-30': { von: '13:00', bis: '18:00' },
+  '2027-01-02': { von: '13:00', bis: '18:00' },
+  '2027-01-03': { von: '13:00', bis: '18:00' }
 };
 /* Geschlossene Tage (Mo/Di/Do): private Keramik-Sessions ab 6 Personen.
    Die Servicegebühr (CHF 25 p. P.) wird online vorbezahlt; die Keramikstücke
@@ -347,6 +352,9 @@ function zurichClock(now = new Date()) {
   return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
 }
 const todayISO = () => zurichClock().date;
+document.querySelectorAll('[data-holiday-hours-until]').forEach(node => {
+  if (todayISO() > node.dataset.holidayHoursUntil) node.hidden = true;
+});
 function slotAlreadyStarted(iso, slot, now) {
   const { date, minutes } = zurichClock(now);
   const start = String(slot || '').match(/^(\d{1,2}):(\d{2})/);
