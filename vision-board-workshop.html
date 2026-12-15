@@ -24,7 +24,7 @@
 .vb-check{display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.55rem}
 .vb-check input{margin-top:.28rem}
 .vb-error{color:#9d204b;margin:.5rem 0 0}
-@media(max-width:540px){.vb-fields{grid-template-columns:1fr}}
+@media(max-width:540px){.vb-fields{grid-template-columns:1fr}.vb-wrap h1{font-size:min(2rem,7.05vw);line-height:1.15;white-space:nowrap}}
 </style>
 <script>
 window.LOVE_TITLES = { de:'Vision Board Workshop — LOVE Creative Café', en:'Vision Board Workshop — LOVE Creative Café' };
@@ -36,7 +36,6 @@ window.LOVE_EN = {
   'ev.vision4':'Enjoy a cosy atmosphere, get creative and feel inspired for the year ahead.',
   'ev.visionPrice':'CHF 55.– per person · All materials and one drink included.',
   'ev.visionDate':'Saturday, 9 January 2027 at 13:00',
-  'ev.visionEnd':'Dream it. Visualise it. Make it happen. 🤍',
   'vb.included':'All materials and one drink are included.',
   'vb.pp':'per person',
   'vb.book':'Book your place',
@@ -98,8 +97,8 @@ window.LOVE_EN = {
 <section class="tint">
   <div class="wrap vb-wrap">
     <h1 data-i18n="ev.visionTitle">Vision Board Workshop ✨</h1>
-    <img class="vb-poster" src="assets/img/vision-board-workshop-2027.webp" alt="Vision Board Workshop: Collage aus Fotos und ausgeschnittenen Buchstaben" width="864" height="1536" fetchpriority="high">
-    <p class="vb-meta"><strong><time datetime="2027-01-09T13:00:00+01:00" data-i18n="ev.visionDate">Samstag, 9. Januar 2027, 13:00 Uhr</time></strong><br>LOVE Creative Café · Seestrasse 287B, 8804 Au ZH</p>
+    <img class="vb-poster" src="assets/img/vision-board-workshop-2027-4x5.webp" alt="Vision Board Workshop: Collage aus Fotos und ausgeschnittenen Buchstaben" width="1080" height="1350" fetchpriority="high">
+    <p class="vb-meta"><strong><time datetime="2027-01-09T13:00:00+01:00" data-i18n="ev.visionDate">Samstag, 9. Januar 2027, 13:00 Uhr</time></strong></p>
     <div class="vb-copy">
       <p data-i18n="ev.vision1">Starte mit Inspiration, neuen Ideen und Träumen ins Jahr 2027!</p>
       <p data-i18n="ev.vision2">Gestalte dein eigenes Vision Board: Mach deine Ziele sichtbar und bring deine Träume in einer Collage zusammen.</p>
@@ -107,7 +106,6 @@ window.LOVE_EN = {
       <p data-i18n="ev.vision4">Mach es dir bei uns gemütlich und sammle Inspiration fürs neue Jahr.</p>
       <p data-i18n="vb.included">Alle Materialien und ein Getränk sind inklusive.</p>
       <p class="vb-price"><b>CHF 55.–</b> <span data-i18n="vb.pp">pro Person</span></p>
-      <p data-i18n="ev.visionEnd">Träum davon. Mach es sichtbar. Setz es um. 🤍</p>
     </div>
     <div class="vb-book" id="buchen">
       <h2 data-i18n="vb.book">Platz buchen</h2>
