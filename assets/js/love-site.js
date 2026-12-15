@@ -181,6 +181,19 @@ document.querySelectorAll('header.site .sub').forEach(menu => {
     links.find(a => (a.getAttribute('href') || '').split(/[?#]/)[0].split('/').pop() === path)?.closest('li')
   ).filter(li => li && li.parentElement === menu);
   if (matisse.length) menu.prepend(...matisse);
+  const eventsLink = menu.parentElement?.querySelector(':scope > [data-i18n="nav.events"]');
+  if (eventsLink) {
+    const href = 'events.html#vision-board-workshop';
+    let item = menu.querySelector('a[href="' + href + '"]')?.closest('li');
+    if (!item) {
+      item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = 'Vision Board Workshop';
+      item.appendChild(link);
+    }
+    menu.prepend(item);
+  }
   const movie = links.find(a => /(?:halloween|kino-keramik-bemalen)\.html(?:[?#]|$)/.test(a.getAttribute('href') || ''));
   if (!movie) return;
   movie.href = 'kino-keramik-bemalen.html';

@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Weihnachtsworkshop (kids) | LOVE Creative Café</title>
 <meta name="description" content="Weihnachtsworkshop mit Holzhaus im LOVE Creative Café in Au ZH. Sonntag, 13. Dezember 2026, 11:00–13:00 Uhr. CHF 55 pro Person, alle Materialien inklusive.">
+<meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://lovecreative.ch/weihnachtsworkshop-holzhaus.html">
 <link rel="icon" href="assets/logo/logo-love.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Lexend:wght@300;400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/love.css?v=682c390e">
-<link rel="stylesheet" href="assets/css/love-account.css?v=487c39c4">
-<link rel="stylesheet" href="assets/css/love-movies.css?v=9e45d2ab">
+<link rel="stylesheet" href="assets/css/love.css?v=d5045f8e">
+<link rel="stylesheet" href="assets/css/love-account.css?v=821343eb">
+<link rel="stylesheet" href="assets/css/love-movies.css?v=a8c857a9">
 <style>
 .wood-page h1{font-size:clamp(1.65rem,6vw,2.55rem);margin:0 0 .85rem}
 .wood-page .wood-photo{margin:0}
@@ -62,7 +63,6 @@
         <li class="has-sub">
           <a href="events.html" data-i18n="nav.events">Events</a>
           <ul class="sub">
-            <li><a href="weihnachtsworkshop-holzhaus.html" style="white-space:normal" data-i18n="nav.woodHouse">Weihnachtsworkshop: Holzhaus gestalten</a></li>
             <li><a href="kino-keramik-bemalen.html" style="white-space:normal" data-i18n="nav.hallo">Kino &amp; Keramik bemalen</a></li>
             <li><a href="matisse-kids.html" data-i18n="nav.matisseK">Henri Matisse Kids</a></li>
             <li><a href="matisse-adults.html" data-i18n="nav.matisseA">Henri Matisse Adults</a></li>
@@ -89,6 +89,9 @@
  <section class="flyer-booking wood-page">
   <div class="flyer-booking-inner">
    <h1 id="wood-title" data-wood="wood.title">Weihnachtsworkshop (kids)</h1>
+   <p data-wood="wood.archive">Dieser Workshop hat bereits stattgefunden.</p>
+   <p><a href="events.html" data-wood="wood.upcoming">Zu den aktuellen Events</a></p>
+   <div class="hidden" inert aria-hidden="true">
    <figure class="poster wood-photo"><img src="assets/img/weihnachtsworkshop-holzhaus.jpg" alt="Holzhäuschen und Weihnachtsdeko auf dem vorbereiteten Workshop-Tisch" width="900" height="1200" fetchpriority="high"></figure>
    <div class="event-meta">
     <span><time id="wood-date" datetime="2026-12-13" data-wood="wood.day">Sonntag, 13. Dezember 2026</time></span>
@@ -100,7 +103,8 @@
    <p class="event-price"><span id="wood-price">CHF 55</span> <small data-wood="wood.perPerson">pro Person</small></p>
    <p class="limited">LOVE Creative Café · Seestrasse 287B, 8804 Au ZH</p>
    <p><span class="wood-seats" id="wood-seats" aria-live="polite">&nbsp;</span></p>
-   <button class="btn btn-rose flyer-booking-button" id="wood-open" aria-haspopup="dialog" aria-controls="buchen" data-wood="wood.ask" type="button">Jetzt buchen</button>
+   <button class="btn btn-rose flyer-booking-button" id="wood-open" aria-haspopup="dialog" aria-controls="buchen" data-wood="wood.ask" type="button" disabled>Jetzt buchen</button>
+   </div>
    <div class="wood-ok" id="wood-paid" hidden></div>
   </div>
  </section>
@@ -208,8 +212,8 @@
   </div>
 </footer>
 <script src="assets/js/love-site.js?v=wood-workshop-nav-20261121"></script>
-<script src="assets/js/love-cloud.js?v=a1c36180"></script>
-<script src="assets/js/love-account.js?v=fc6fd658"></script>
+<script src="assets/js/love-cloud.js?v=68e002bf"></script>
+<script src="assets/js/love-account.js?v=d3e7e9a8"></script>
 <script>
 (() => {
  'use strict';
@@ -218,7 +222,7 @@
  const $ = s => document.querySelector(s);
 
  /* ---------- Sprache (statische Texte) ---------- */
- const copy = {"wood.cap":"15 places in total","wood.booking":"Book the Christmas workshop","wood.title":"Christmas Workshop (kids)","wood.perPerson":"per person","wood.day":"Sunday, 13 December 2026","wood.time":"11 am–1 pm","wood.material":"All materials included","wood.ask":"Book now","wood.checkoutInfo":"Choose your places, fill in your details and pay securely online (TWINT, credit or debit card via Payrexx). Your places are held for 20 minutes during payment.","wood.pay":"Continue to payment","wood.persons":"Number of people","wood.name":"First and last name","wood.email":"E-mail","wood.phone":"Phone","wood.terms":"I accept the terms and conditions.","wood.privacy":"I have read the privacy policy."};
+ const copy = {"wood.archive":"This workshop has already taken place.","wood.upcoming":"See upcoming events","wood.cap":"15 places in total","wood.booking":"Book the Christmas workshop","wood.title":"Christmas Workshop (kids)","wood.perPerson":"per person","wood.day":"Sunday, 13 December 2026","wood.time":"11 am–1 pm","wood.material":"All materials included","wood.ask":"Book now","wood.checkoutInfo":"Choose your places, fill in your details and pay securely online (TWINT, credit or debit card via Payrexx). Your places are held for 20 minutes during payment.","wood.pay":"Continue to payment","wood.persons":"Number of people","wood.name":"First and last name","wood.email":"E-mail","wood.phone":"Phone","wood.terms":"I accept the terms and conditions.","wood.privacy":"I have read the privacy policy."};
  const de = new Map([...document.querySelectorAll('[data-wood]')].map(el => [el, el.innerHTML]));
  let lang = 'de';
  function setLang(l) {
@@ -262,7 +266,8 @@
   if (ev.info) $('#wood-info').textContent = ev.info;
   if (ev.description) $('#wood-desc').textContent = ev.description;
   const seats = $('#wood-seats'), btn = $('#wood-open');
-  if (remaining === null) { seats.textContent = ''; seats.className = 'wood-seats'; }
+  if (ev.date === '2026-12-13') { btn.disabled = true; }
+  else if (remaining === null) { seats.textContent = ''; seats.className = 'wood-seats'; }
   else if (!open || remaining < 1) {
    seats.textContent = lang === 'en' ? 'Sold out' : 'Ausverkauft';
    seats.className = 'wood-seats out';
@@ -321,6 +326,7 @@
  }
  async function startCheckout(e) {
   e.preventDefault();
+  if (ev.date === '2026-12-13') return;
   const err = $('#wf-err'); err.textContent = '';
   const btn = $('#wf-go'); if (btn.disabled) return;
   const data = {
@@ -391,8 +397,8 @@
    box.hidden = false;
    box.style.background = '#fdeef2'; box.style.color = '#c2185b';
    box.textContent = lang === 'en'
-    ? 'The payment was not completed. You can simply try again — your places are held for 20 minutes.'
-    : 'Die Zahlung wurde nicht abgeschlossen. Du kannst es einfach nochmals versuchen — dein Platz ist 20 Minuten reserviert.';
+    ? 'The payment was not completed. For questions about an existing booking, contact hello@lovecreative.ch.'
+    : 'Die Zahlung wurde nicht abgeschlossen. Schreib bei Fragen zu deiner Buchung an hello@lovecreative.ch.';
   }
  }
 
