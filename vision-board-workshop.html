@@ -42,7 +42,8 @@
 .vb-copy p{margin:0 0 .72rem}
 .vb-meta{margin:.65rem 0 0}
 .vb-meta time{margin:0;background:var(--warmwhite);border-color:var(--line-soft);line-height:1.35}
-.vb-price b{font-size:2rem;color:var(--green)}
+.vb-price b{font-size:1.65rem;color:var(--green)}
+.vb-book .vb-date-pill{font-size:.87rem;white-space:nowrap;padding-inline:.65rem}
 .vb-book{scroll-margin-top:7rem;border:1px solid var(--line-soft);border-radius:24px;background:var(--warmwhite);
   padding:clamp(.95rem,3.5vw,1.6rem)}
 .vb-book .sect-title{color:var(--green)}
@@ -78,6 +79,7 @@ window.LOVE_EN = {
   'vb.book':'Book your place',
   'vb.registration':'Registration',
   'vb.when':'1 · Date &amp; guests',
+  'vb.dateShort':'9 Jan 2027 · 13:00',
   'vb.details':'2 · Your details',
   'vb.consent':'3 · Consent',
   'vb.persons':'Number of people',
@@ -168,7 +170,7 @@ window.LOVE_EN = {
       <form id="vb-form" class="hidden">
         <div class="anm-block">
           <h3 data-i18n="vb.when">1 · Termin &amp; Plätze</h3>
-          <time class="vb-date-pill" datetime="2027-01-09T13:00:00+01:00" data-i18n="ev.visionDate">Samstag, 9. Januar 2027, 13:00 Uhr</time>
+          <time class="vb-date-pill" datetime="2027-01-09T13:00:00+01:00" data-i18n="vb.dateShort">9. Januar 2027 · 13:00 Uhr</time>
           <div class="vb-fields vb-count">
             <label><span data-i18n="vb.persons">Anzahl Personen</span><input id="vb-persons" type="number" required min="1" step="1" value="1" inputmode="numeric"></label>
           </div>
