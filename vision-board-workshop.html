@@ -15,13 +15,36 @@
 <link rel="stylesheet" href="assets/css/love-account.css?v=821343eb">
 <style>
 .vb-wrap{max-width:780px;margin-inline:auto}
+.vb-intro{padding:clamp(1.65rem,4.5vw,3.5rem) 0 clamp(2rem,5vw,4rem)}
+.vb-intro .vb-wrap{max-width:1040px}
+.vb-head{text-align:center;margin:0 0 clamp(1.15rem,3vw,1.9rem)}
+.vb-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  gap:clamp(1.1rem,4vw,3.4rem);align-items:center}
+.vb-artwork{margin:0;width:min(100%,31.5rem);justify-self:center}
+.vb-copy{color:var(--ink);min-width:0}
+.vb-copy .vb-lead{font-family:var(--ff-display);color:var(--green);font-size:clamp(1.18rem,2.25vw,1.65rem);
+  font-weight:700;line-height:1.3;margin:0 0 .75rem}
+.vb-offer{border-top:1px solid var(--line-soft);padding-top:.8rem;margin-top:1rem}
+.vb-offer .vb-included{margin:0 0 .3rem}
+.vb-offer .vb-price{margin:0;line-height:1.2}
+.vb-cta{margin-top:.85rem}
+.vb-booking-section{padding:clamp(1.75rem,4vw,3rem) 0 clamp(.4rem,2vw,1.1rem)}
+@media(max-width:740px){
+  .vb-hero-grid{grid-template-columns:minmax(0,1fr);gap:1.1rem}
+  .vb-head{text-align:left}
+  .vb-head .vb-title{text-align:left}
+  .vb-copy{max-width:32rem;width:100%;justify-self:center}
+  .vb-cta{width:100%}
+}
 .vb-wrap .vb-title{font-family:'Caveat',var(--ff-display);font-weight:700;color:var(--green);text-align:center;
   font-size:clamp(1.15rem,7.05vw,2.75rem);line-height:1.05;letter-spacing:.01em;white-space:nowrap;margin:0}
-.vb-poster{display:block;width:100%;height:auto;max-height:570px;object-fit:contain;margin:1.25rem auto;background:var(--warmwhite);border-radius:18px}
-.vb-meta,.vb-copy p{margin:0 0 .95rem}
+.vb-poster{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:var(--warmwhite);border:1px solid var(--line-soft);border-radius:22px}
+.vb-copy p{margin:0 0 .72rem}
+.vb-meta{margin:.65rem 0 0}
+.vb-meta time{margin:0;background:var(--warmwhite);border-color:var(--line-soft);line-height:1.35}
 .vb-price b{font-size:2rem;color:var(--green)}
 .vb-book{scroll-margin-top:7rem;border:1px solid var(--line-soft);border-radius:24px;background:var(--warmwhite);
-  padding:clamp(.95rem,3.5vw,1.6rem);margin-top:1.5rem}
+  padding:clamp(.95rem,3.5vw,1.6rem)}
 .vb-book .sect-title{color:var(--green)}
 .vb-book .anm-block{background:var(--mimi);border:0;border-radius:24px;min-width:0;padding:clamp(1rem,4vw,1.55rem)}
 .vb-book .anm-block h3{color:var(--green)}
@@ -112,22 +135,35 @@ window.LOVE_EN = {
 </header>
 
 <main id="main" data-booking-mode="payrexx">
-<section class="tint">
+<section class="tint vb-intro">
   <div class="wrap vb-wrap">
-    <h1 class="vb-title" data-i18n="ev.visionTitle">Vision Board Workshop ✨</h1>
-    <img class="vb-poster" src="assets/img/vision-board-workshop-2027-4x5.webp" alt="Vision Board Workshop: Collage aus Fotos und ausgeschnittenen Buchstaben" width="1080" height="1350" fetchpriority="high">
-    <p class="vb-meta"><strong><time datetime="2027-01-09T13:00:00+01:00" data-i18n="ev.visionDate">Samstag, 9. Januar 2027, 13:00 Uhr</time></strong></p>
-    <div class="vb-copy">
-      <p data-i18n="ev.vision1">Starte mit Inspiration, neuen Ideen und Träumen ins Jahr 2027!</p>
-      <p data-i18n="ev.vision2">Gestalte dein eigenes Vision Board: Mach deine Ziele sichtbar und bring deine Träume in einer Collage zusammen.</p>
-      <p data-i18n="ev.vision3">Reisen, Beruf, Liebe, Familie, persönliche Entwicklung oder neue Erlebnisse: Auf dein Vision Board kommt, was dir wirklich wichtig ist.</p>
-      <p data-i18n="ev.vision4">Mach es dir bei uns gemütlich und sammle Inspiration fürs neue Jahr.</p>
-      <p data-i18n="vb.included">Alle Materialien und ein Getränk sind inklusive.</p>
-      <p class="vb-price"><b>CHF 55.–</b> <span data-i18n="vb.pp">pro Person</span></p>
+    <div class="vb-head">
+      <h1 class="vb-title" data-i18n="ev.visionTitle">Vision Board Workshop ✨</h1>
+      <p class="vb-meta"><time class="vb-date-pill" datetime="2027-01-09T13:00:00+01:00" data-i18n="ev.visionDate">Samstag, 9. Januar 2027, 13:00 Uhr</time></p>
     </div>
+    <div class="vb-hero-grid">
+      <figure class="vb-artwork">
+        <img class="vb-poster" src="assets/img/vision-board-workshop-2027-4x5.webp" alt="Vision Board Workshop: Collage aus Fotos und ausgeschnittenen Buchstaben" width="1080" height="1350" fetchpriority="high">
+      </figure>
+      <div class="vb-copy">
+        <p class="vb-lead" data-i18n="ev.vision1">Starte mit Inspiration, neuen Ideen und Träumen ins Jahr 2027!</p>
+        <p data-i18n="ev.vision2">Gestalte dein eigenes Vision Board: Mach deine Ziele sichtbar und bring deine Träume in einer Collage zusammen.</p>
+        <p data-i18n="ev.vision3">Reisen, Beruf, Liebe, Familie, persönliche Entwicklung oder neue Erlebnisse: Auf dein Vision Board kommt, was dir wirklich wichtig ist.</p>
+        <p data-i18n="ev.vision4">Mach es dir bei uns gemütlich und sammle Inspiration fürs neue Jahr.</p>
+        <div class="vb-offer">
+          <p class="vb-included" data-i18n="vb.included">Alle Materialien und ein Getränk sind inklusive.</p>
+          <p class="vb-price"><b>CHF 55.–</b> <span data-i18n="vb.pp">pro Person</span></p>
+          <a class="btn btn-rose vb-cta" href="#buchen" data-i18n="vb.book">Platz buchen</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="vb-booking-section" aria-labelledby="vb-book-title">
+  <div class="wrap vb-wrap">
     <div class="vb-book" id="buchen">
       <p class="eyebrow" data-i18n="vb.registration">Anmeldung</p>
-      <h2 class="sect-title" data-i18n="vb.book">Platz buchen</h2>
+      <h2 class="sect-title" id="vb-book-title" data-i18n="vb.book">Platz buchen</h2>
       <p id="vb-status" role="status" aria-live="polite">Buchung wird geladen …</p>
       <form id="vb-form" class="hidden">
         <div class="anm-block">
