@@ -183,7 +183,7 @@ document.querySelectorAll('header.site .sub').forEach(menu => {
   if (matisse.length) menu.prepend(...matisse);
   const eventsLink = menu.parentElement?.querySelector(':scope > [data-i18n="nav.events"]');
   if (eventsLink) {
-    const href = 'events.html#vision-board-workshop';
+    const href = 'vision-board-workshop.html';
     let item = menu.querySelector('a[href="' + href + '"]')?.closest('li');
     if (!item) {
       item = document.createElement('li');
