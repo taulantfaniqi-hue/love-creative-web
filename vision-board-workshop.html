@@ -9,22 +9,35 @@
 <link rel="icon" type="image/svg+xml" href="assets/logo/logo-love.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Lexend:wght@300;400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Lexend:wght@300;400;500;600;700&family=Sacramento&family=Caveat:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/love.css?v=d5045f8e">
 <link rel="stylesheet" href="assets/css/love-widget.css?v=ae429c92">
 <link rel="stylesheet" href="assets/css/love-account.css?v=821343eb">
 <style>
 .vb-wrap{max-width:780px;margin-inline:auto}
+.vb-wrap .vb-title{font-family:'Caveat',var(--ff-display);font-weight:700;color:var(--green);text-align:center;
+  font-size:clamp(1.15rem,7.05vw,2.75rem);line-height:1.05;letter-spacing:.01em;white-space:nowrap;margin:0}
 .vb-poster{display:block;width:100%;height:auto;max-height:570px;object-fit:contain;margin:1.25rem auto;background:var(--warmwhite);border-radius:18px}
 .vb-meta,.vb-copy p{margin:0 0 .95rem}
 .vb-price b{font-size:2rem;color:var(--green)}
-.vb-book{scroll-margin-top:7rem;background:var(--warmwhite);padding:clamp(1rem,4vw,2rem);border-radius:18px;border:1px solid var(--line);margin-top:1.5rem}
-.vb-fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
-.vb-fields input{display:block;width:100%;margin-top:.3rem;padding:.65rem;font:inherit;border:1px solid var(--line);border-radius:8px}
-.vb-check{display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.55rem}
-.vb-check input{margin-top:.28rem}
+.vb-book{scroll-margin-top:7rem;border:1px solid var(--line-soft);border-radius:24px;background:var(--warmwhite);
+  padding:clamp(.95rem,3.5vw,1.6rem);margin-top:1.5rem}
+.vb-book .sect-title{color:var(--green)}
+.vb-book .anm-block{background:var(--mimi);border:0;border-radius:24px;min-width:0;padding:clamp(1rem,4vw,1.55rem)}
+.vb-book .anm-block h3{color:var(--green)}
+.vb-book .anm-block h3::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--rose);
+  display:inline-block;vertical-align:.04em;margin-right:.55rem}
+.vb-date-pill{display:inline-block;margin:.15rem 0 .8rem;padding:.48rem .75rem;background:var(--celadon);
+  border:1px solid var(--green);border-radius:999px;color:var(--green);font-weight:600}
+.vb-fields{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.vb-fields input{display:block;width:100%;min-width:0;margin-top:.3rem;padding:.65rem;font:inherit;
+  background:var(--warmwhite);border:1px solid var(--line-soft);border-radius:12px}
+.vb-count{max-width:15rem}
+.vb-check{display:flex;align-items:flex-start;gap:.55rem;margin-bottom:.55rem}
+.vb-check input{margin-top:.28rem;accent-color:#dc6b93}
+.vb-book .anm-sum{background:var(--mimi);border-radius:24px;color:var(--green)}
 .vb-error{color:#9d204b;margin:.5rem 0 0}
-@media(max-width:540px){.vb-fields{grid-template-columns:1fr}.vb-wrap h1{font-size:min(2rem,7.05vw);line-height:1.15;white-space:nowrap}}
+@media(max-width:540px){.vb-fields{grid-template-columns:1fr}}
 </style>
 <script>
 window.LOVE_TITLES = { de:'Vision Board Workshop — LOVE Creative Café', en:'Vision Board Workshop — LOVE Creative Café' };
@@ -39,6 +52,10 @@ window.LOVE_EN = {
   'vb.included':'All materials and one drink are included.',
   'vb.pp':'per person',
   'vb.book':'Book your place',
+  'vb.registration':'Registration',
+  'vb.when':'1 · Date &amp; guests',
+  'vb.details':'2 · Your details',
+  'vb.consent':'3 · Consent',
   'vb.persons':'Number of people',
   'vb.name':'First and last name',
   'vb.email':'E-mail',
@@ -96,7 +113,7 @@ window.LOVE_EN = {
 <main id="main" data-booking-mode="payrexx">
 <section class="tint">
   <div class="wrap vb-wrap">
-    <h1 data-i18n="ev.visionTitle">Vision Board Workshop ✨</h1>
+    <h1 class="vb-title" data-i18n="ev.visionTitle">Vision Board Workshop ✨</h1>
     <img class="vb-poster" src="assets/img/vision-board-workshop-2027-4x5.webp" alt="Vision Board Workshop: Collage aus Fotos und ausgeschnittenen Buchstaben" width="1080" height="1350" fetchpriority="high">
     <p class="vb-meta"><strong><time datetime="2027-01-09T13:00:00+01:00" data-i18n="ev.visionDate">Samstag, 9. Januar 2027, 13:00 Uhr</time></strong></p>
     <div class="vb-copy">
@@ -108,18 +125,31 @@ window.LOVE_EN = {
       <p class="vb-price"><b>CHF 55.–</b> <span data-i18n="vb.pp">pro Person</span></p>
     </div>
     <div class="vb-book" id="buchen">
-      <h2 data-i18n="vb.book">Platz buchen</h2>
+      <p class="eyebrow" data-i18n="vb.registration">Anmeldung</p>
+      <h2 class="sect-title" data-i18n="vb.book">Platz buchen</h2>
       <p id="vb-status" role="status" aria-live="polite">Buchung wird geladen …</p>
       <form id="vb-form" class="hidden">
-        <div class="vb-fields">
-          <label><span data-i18n="vb.persons">Anzahl Personen</span><input id="vb-persons" type="number" required min="1" step="1" value="1" inputmode="numeric"></label>
-          <label><span data-i18n="vb.name">Vor- und Nachname</span><input id="vb-name" autocomplete="name" required maxlength="120"></label>
-          <label><span data-i18n="vb.email">E-Mail</span><input id="vb-email" type="email" autocomplete="email" required maxlength="190"></label>
-          <label><span data-i18n="vb.phone">Telefon</span><input id="vb-phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+        <div class="anm-block">
+          <h3 data-i18n="vb.when">1 · Termin &amp; Plätze</h3>
+          <time class="vb-date-pill" datetime="2027-01-09T13:00:00+01:00" data-i18n="ev.visionDate">Samstag, 9. Januar 2027, 13:00 Uhr</time>
+          <div class="vb-fields vb-count">
+            <label><span data-i18n="vb.persons">Anzahl Personen</span><input id="vb-persons" type="number" required min="1" step="1" value="1" inputmode="numeric"></label>
+          </div>
         </div>
-        <label class="vb-check"><input id="vb-terms" type="checkbox" required><span data-i18n="vb.terms">Ich akzeptiere die <a href="agb.html" target="_blank" rel="noopener">AGB</a>.</span></label>
-        <label class="vb-check"><input id="vb-privacy" type="checkbox" required><span data-i18n="vb.privacy">Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.</span></label>
-        <p><strong data-i18n="vb.total">Total</strong>: <strong id="vb-total">CHF 55.–</strong></p>
+        <div class="anm-block">
+          <h3 data-i18n="vb.details">2 · Deine Angaben</h3>
+          <div class="vb-fields">
+            <label><span data-i18n="vb.name">Vor- und Nachname</span><input id="vb-name" autocomplete="name" required maxlength="120"></label>
+            <label><span data-i18n="vb.email">E-Mail</span><input id="vb-email" type="email" autocomplete="email" required maxlength="190"></label>
+            <label><span data-i18n="vb.phone">Telefon</span><input id="vb-phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+          </div>
+        </div>
+        <div class="anm-block">
+          <h3 data-i18n="vb.consent">3 · Einverständnis</h3>
+          <label class="vb-check"><input id="vb-terms" type="checkbox" required><span data-i18n="vb.terms">Ich akzeptiere die <a href="agb.html" target="_blank" rel="noopener">AGB</a>.</span></label>
+          <label class="vb-check"><input id="vb-privacy" type="checkbox" required><span data-i18n="vb.privacy">Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.</span></label>
+        </div>
+        <p class="anm-sum"><strong data-i18n="vb.total">Total</strong><strong id="vb-total">CHF 55.–</strong></p>
         <button class="btn btn-rose" id="vb-submit" type="submit" disabled>Weiter zur Zahlung</button>
         <p class="vb-error" id="vb-error" role="alert"></p>
       </form>
