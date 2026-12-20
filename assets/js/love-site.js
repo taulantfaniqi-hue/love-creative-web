@@ -60,7 +60,7 @@ Object.values(OEFFNUNG).forEach(t => { if (t) t.slots = startfenster(t.von, t.bi
 const SONDEROEFFNUNG = {
   '2026-12-23': { von: '13:00', bis: '18:00' },
   '2026-12-26': { von: '13:00', bis: '18:00', tischeAmFeiertag: true },
-  '2026-12-27': { von: '13:00', bis: '18:00' },
+  '2026-12-27': { von: '14:00', bis: '18:00' },
   '2026-12-30': { von: '13:00', bis: '18:00' },
   '2027-01-02': { von: '13:00', bis: '18:00' },
   '2027-01-03': { von: '13:00', bis: '18:00' }
@@ -212,7 +212,7 @@ const COMMON_EN = {
   'brand.sub': 'Creative Café',
   'nav.menu': 'Menu',
   'nav.keramik': 'Paint ceramics', 'nav.workshop': 'Workshop', 'nav.walkin': 'Walk-in', 'nav.kidscamp': 'Kids camp', 'nav.geburtstage': 'Birthdays', 'nav.kidsgeb': 'Kids camp &amp; birthdays', 'nav.camp': 'Holiday kids camp', 'nav.geb': 'Birthday', 'nav.team': 'Team &amp; corporate events', 'nav.hallo': 'Movie evenings', 'nav.kinoK': 'Movie &amp; Pottery', 'nav.monet': 'Claude Monet Kids', 'nav.monetA': 'Claude Monet Adults', 'ft.firmen': 'Team &amp; corporate events', 'nav.cafe': 'Café &amp; Bar', 'nav.kino': 'Cinema Night',
-  'nav.events': 'Events', 'nav.woodHouse': 'Christmas workshop: Wooden house', 'nav.pilates': 'Pilates &amp; Pottery', 'nav.membership': 'Membership', 'nav.geschenk': 'Gift', 'nav.kontakt': 'Contact', 'nav.shop': 'Shop',
+  'nav.events': 'Events', 'nav.woodHouse': 'Christmas workshop: Wooden house', 'nav.pilates': 'Pilates &amp; Vision Board', 'nav.membership': 'Membership', 'nav.geschenk': 'Gift', 'nav.kontakt': 'Contact', 'nav.shop': 'Shop',
   'nav.howto': 'How it works', 'nav.prices': 'Price and service',
   'nav.reservieren': 'Reserve',
   'cta.reserve': 'Reserve a table', 'cta.reserve2': 'Reserve a table', 'cta.reserve3': 'Reserve a table',
@@ -305,20 +305,29 @@ function applyLang(l) {
 })();
 /* ═══════════ Öffnungszeiten-Karte (Startseite) ═══════════
    Liest OEFFNUNG, damit Karte, Reservation und Google-Angaben nie auseinanderlaufen. */
+const zurichFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+function zurichClock(now = new Date()) {
+  const p = Object.fromEntries(zurichFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
+}
+const todayISO = () => zurichClock().date;
 function renderHours() {
   const tbl = document.getElementById('hoursTable'), st = document.getElementById('hoursStatus');
   if (!tbl) return;
   const en = lang === 'en';
   const NAMEN = en ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-  const jetzt = new Date(), heute = jetzt.getDay();
+  const { date, minutes } = zurichClock(), heute = wochentag(date);
   const zeit = t => t.replace(/:00$/, '') + (en ? '' : '');
   tbl.innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => {
-    const o = OEFFNUNG[d], ist = d === heute;
+    const ist = d === heute, o = ist && SONDEROEFFNUNG[date] ? SONDEROEFFNUNG[date] : OEFFNUNG[d];
     return `<tr class="${o ? '' : 'closed'}${ist ? ' today' : ''}"><td>${NAMEN[d]}${ist ? `<span class="today-tag">${en ? 'today' : 'heute'}</span>` : ''}</td>` +
       `<td>${o ? zeit(o.von) + ' – ' + zeit(o.bis) + (en ? '' : ' Uhr') : (en ? 'closed' : 'geschlossen')}</td></tr>`;
   }).join('');
   /* Status: offen bis … / heute geschlossen / öffnet um … */
-  const o = OEFFNUNG[heute], min = jetzt.getHours() * 60 + jetzt.getMinutes(), zuMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const o = SONDEROEFFNUNG[date] || OEFFNUNG[heute], min = minutes, zuMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
   if (!o) { st.textContent = en ? 'Closed today' : 'Heute geschlossen'; st.className = 'hours-status closed'; }
   else if (min < zuMin(o.von)) { st.textContent = (en ? 'Opens today at ' : 'Öffnet heute um ') + zeit(o.von) + (en ? '' : ' Uhr'); st.className = 'hours-status closed'; }
   else if (min < zuMin(o.bis)) { st.textContent = (en ? 'Open now until ' : 'Jetzt offen bis ') + zeit(o.bis) + (en ? '' : ' Uhr'); st.className = 'hours-status open'; }
@@ -356,15 +365,6 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 /* ═══════════ Helfer ═══════════ */
 const validEmail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s).trim());
 // Bookings use the studio's wall clock, never UTC or the visitor's timezone.
-const zurichFormatter = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit',
-  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-});
-function zurichClock(now = new Date()) {
-  const p = Object.fromEntries(zurichFormatter.formatToParts(now).map(({ type, value }) => [type, value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
-}
-const todayISO = () => zurichClock().date;
 document.querySelectorAll('[data-holiday-hours-until]').forEach(node => {
   if (todayISO() > node.dataset.holidayHoursUntil) node.hidden = true;
 });
