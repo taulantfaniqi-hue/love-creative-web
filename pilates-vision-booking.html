@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilates &amp; Vision Board — LOVE Creative Café</title>
+<meta name="description" content="Pilates &amp; Vision Board am 9. Januar 2027 von 10:00 bis 14:00 Uhr. CHF 94 pro Person, inkl. Pilates, Vision Board, Kaffee und Croissant.">
+<link rel="canonical" href="https://lovecreative.ch/pilates-vision-booking.html">
+<link rel="icon" type="image/svg+xml" href="assets/logo/logo-love.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Lexend:wght@300;400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/love.css?v=d5045f8e">
+<link rel="stylesheet" href="assets/css/love-widget.css?v=ae429c92">
+<link rel="stylesheet" href="assets/css/love-account.css?v=821343eb">
+<style>
+.vb-wrap{max-width:780px;margin-inline:auto}
+.vb-intro{padding:clamp(1.65rem,4.5vw,3.5rem) 0 clamp(2rem,5vw,4rem)}
+.vb-intro .vb-wrap{max-width:1040px}
+.vb-head{text-align:center;margin:0 0 clamp(1.15rem,3vw,1.9rem)}
+.vb-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+  gap:clamp(1.1rem,4vw,3.4rem);align-items:center}
+.vb-artwork{margin:0;width:min(100%,31.5rem);justify-self:center}
+.vb-copy{color:var(--ink);min-width:0}
+.vb-copy .vb-lead{font-family:var(--ff-display);color:var(--green);font-size:clamp(1.18rem,2.25vw,1.65rem);
+  font-weight:700;line-height:1.3;margin:0 0 .75rem}
+.vb-offer{border-top:1px solid var(--line-soft);padding-top:.8rem;margin-top:1rem}
+.vb-offer .vb-included{margin:0 0 .3rem}
+.vb-offer .vb-price{margin:0;line-height:1.2}
+.vb-cta{margin-top:.85rem}
+.vb-booking-section{padding:clamp(1.75rem,4vw,3rem) 0 clamp(.4rem,2vw,1.1rem)}
+@media(max-width:740px){
+  .vb-hero-grid{grid-template-columns:minmax(0,1fr);gap:1.1rem}
+  .vb-head{text-align:left}
+  .vb-head .vb-title{text-align:left}
+  .vb-copy{max-width:32rem;width:100%;justify-self:center}
+  .vb-cta{width:100%}
+}
+.vb-wrap .vb-title{font-family:var(--ff-display);font-weight:700;color:var(--green);text-align:center;
+  font-size:clamp(1.15rem,7.05vw,2.75rem);line-height:1.15;letter-spacing:normal;white-space:nowrap;margin:0}
+.vb-poster{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;background:var(--warmwhite);border:1px solid var(--line-soft);border-radius:22px}
+.vb-copy p{margin:0 0 .72rem}
+.vb-meta{margin:.65rem 0 0}
+.vb-meta time{margin:0;background:var(--warmwhite);border-color:var(--line-soft);line-height:1.35}
+.vb-price b{font-size:1.65rem;color:var(--green)}
+.vb-book .vb-date-pill{font-size:.87rem;white-space:nowrap;padding-inline:.65rem}
+.vb-book{scroll-margin-top:7rem;border:1px solid var(--line-soft);border-radius:24px;background:var(--warmwhite);
+  padding:clamp(.95rem,3.5vw,1.6rem)}
+.vb-book .sect-title{color:var(--green)}
+.vb-book .anm-block{background:var(--mimi);border:0;border-radius:24px;min-width:0;padding:clamp(1rem,4vw,1.55rem)}
+.vb-book .anm-block h3{color:var(--green)}
+.vb-book .anm-block h3::before{content:'';width:.55rem;height:.55rem;border-radius:50%;background:var(--rose);
+  display:inline-block;vertical-align:.04em;margin-right:.55rem}
+.vb-date-pill{display:inline-block;margin:.15rem 0 .8rem;padding:.48rem .75rem;background:var(--celadon);
+  border:1px solid var(--green);border-radius:999px;color:var(--green);font-weight:600}
+.vb-fields{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.vb-fields input{display:block;width:100%;min-width:0;margin-top:.3rem;padding:.65rem;font:inherit;
+  background:var(--warmwhite);border:1px solid var(--line-soft);border-radius:12px}
+.vb-count{max-width:15rem}
+.vb-check{display:flex;align-items:flex-start;gap:.55rem;margin-bottom:.55rem}
+.vb-check input{margin-top:.28rem;accent-color:#dc6b93}
+.vb-book .anm-sum{background:var(--mimi);border-radius:24px;color:var(--green)}
+.vb-error{color:#9d204b;margin:.5rem 0 0}
+@media(max-width:540px){.vb-fields{grid-template-columns:1fr}}
+</style>
+<script>
+window.LOVE_TITLES = { de:'Pilates &amp; Vision Board — LOVE Creative Café', en:'Pilates &amp; Vision Board — LOVE Creative Café' };
+window.LOVE_EN = {
+  'ev.visionTitle':'Pilates &amp; Vision Board ✨',
+  'ev.visionPrice':'CHF 94.– per person · Pilates, vision board, coffee and a croissant included.',
+  'ev.visionDate':'Saturday, 9 January 2027, 10:00–14:00',
+  'vb.bundleLead':'Meet at 10:00 at CULT Pilates, Unterortstrasse 3A, 8804 Au ZH. Afterwards, we continue at LOVE Creative Café, Seestrasse 287B, 8804 Au ZH.',
+  'vb.cancellation':'Registration is binding. Cancel more than 48 hours before the workshop for a 50% refund. No refunds within 48 hours or for no-shows.',
+  'vb.included':'Includes Pilates, vision board, coffee and a croissant.',
+  'vb.pp':'per person',
+  'vb.lake':'By Lake Zurich',
+  'vb.book':'Book your place',
+  'vb.registration':'Registration',
+  'vb.when':'1 · Date &amp; guests',
+  'vb.dateShort':'9 Jan · 10:00–14:00',
+  'vb.details':'2 · Your details',
+  'vb.consent':'3 · Consent',
+  'vb.persons':'Number of people',
+  'vb.name':'First and last name',
+  'vb.email':'E-mail',
+  'vb.phone':'Phone',
+  'vb.terms':'I accept the <a href="agb.html" target="_blank" rel="noopener">terms and conditions</a>.',
+  'vb.privacy':'I have read the <a href="datenschutz.html" target="_blank" rel="noopener">privacy policy</a>.',
+  'vb.total':'Total'
+};
+</script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Zum Inhalt springen</a>
+
+<header class="site" id="top">
+  <div class="nav-in">
+    <a class="brand" href="index.html" aria-label="LOVE Creative Café — Start">
+      <img src="assets/logo/logo-love.svg" alt="" width="46" height="46">
+      <span class="brand-name">LOVE<small data-i18n="brand.sub">Creative Café</small></span>
+    </a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="mainnav" data-i18n-aria="nav.menu" aria-label="Menü">☰</button>
+    <nav class="main" id="mainnav" aria-label="Hauptnavigation">
+      <ul>
+        <li class="has-sub">
+          <a href="index.html#preise" data-i18n="nav.keramik">Keramik bemalen</a>
+          <ul class="sub">
+            <li><a href="so-funktionierts.html" data-i18n="nav.howto">So funktioniert’s</a></li>
+          </ul>
+        </li>
+        <li class="has-sub">
+          <a href="events.html" data-i18n="nav.events">Events</a>
+          <ul class="sub">
+            <li><a href="kino-keramik-bemalen.html" style="white-space:normal" data-i18n="nav.hallo">Kino &amp; Keramik bemalen</a></li>
+            <li><a href="matisse-kids.html" data-i18n="nav.matisseK">Henri Matisse Kids</a></li>
+            <li><a href="matisse-adults.html" data-i18n="nav.matisseA">Henri Matisse Adults</a></li>
+            <li><a href="geburtstag.html" data-i18n="nav.geb">Geburtstag</a></li>
+            
+            <li><a href="teamevents.html" data-i18n="nav.team">Team- &amp; Firmenevents</a></li>
+            <li><a href="pilates-paint.html" data-i18n="nav.pilates">Pilates &amp; Keramik</a></li>
+            <li><a href="kidscamp.html" data-i18n="nav.camp">Ferien-Kidscamp</a></li>
+          </ul>
+        </li>
+        <li><a href="shop.html" data-i18n="nav.shop">Shop</a></li>
+        <li><a href="geschenk.html" data-i18n="nav.geschenk">Geschenk</a></li>
+        <li><a href="index.html#kontakt" data-i18n="nav.kontakt">Kontakt</a></li>
+      </ul>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Sprache / Language">
+      <button class="lang-btn" data-lang="de" aria-pressed="true">DE</button>
+      <button class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn btn-rose nav-cta" href="reservieren.html" data-i18n="cta.reserve">Tisch reservieren</a>
+  </div>
+</header>
+
+<main id="main" data-booking-mode="payrexx">
+<section class="tint vb-intro">
+  <div class="wrap vb-wrap">
+    <div class="vb-head">
+      <h1 class="vb-title" data-i18n="ev.visionTitle">Pilates &amp; Vision Board ✨</h1>
+    </div>
+    <div class="vb-hero-grid">
+      <figure class="vb-artwork">
+        <img class="vb-poster" src="assets/img/pilates-vision-board-2027-v3.jpeg" alt="Pilates &amp; Vision Board mit CULT Pilates und LOVE Creative Café" width="1080" height="1350" fetchpriority="high">
+        <figcaption class="vb-meta"><time class="vb-date-pill" datetime="2027-01-09T10:00:00+01:00" data-i18n="ev.visionDate">Samstag, 9. Januar 2027, 10:00–14:00 Uhr</time></figcaption>
+      </figure>
+      <div class="vb-copy">
+        <p class="vb-lead" data-i18n="vb.bundleLead">Treffpunkt um 10:00 Uhr bei CULT Pilates, Unterortstrasse 3A, 8804 Au ZH. Danach geht es im LOVE Creative Café weiter: Seestrasse 287B, 8804 Au ZH.</p>
+        <div class="vb-offer">
+          <p class="vb-included" data-i18n="vb.included">Pilates, Vision Board, Kaffee und Croissant sind inklusive.</p>
+          <p class="vb-price"><b>CHF 94.–</b> <span data-i18n="vb.pp">pro Person</span></p>
+          <a class="btn btn-rose vb-cta" href="#buchen" data-i18n="vb.book">Platz buchen</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="vb-booking-section" aria-labelledby="vb-book-title">
+  <div class="wrap vb-wrap">
+    <div class="vb-book" id="buchen">
+      <p class="eyebrow" data-i18n="vb.registration">Anmeldung</p>
+      <h2 class="sect-title" id="vb-book-title" data-i18n="vb.book">Platz buchen</h2>
+      <p id="vb-status" role="status" aria-live="polite">Buchung wird geladen …</p>
+      <form id="vb-form" class="hidden">
+        <div class="anm-block">
+          <h3 data-i18n="vb.when">1 · Termin &amp; Plätze</h3>
+          <time class="vb-date-pill" datetime="2027-01-09T10:00:00+01:00" data-i18n="vb.dateShort">9. Jan. · 10:00–14:00 Uhr</time>
+          <div class="vb-fields vb-count">
+            <label><span data-i18n="vb.persons">Anzahl Personen</span><input id="vb-persons" type="number" required min="1" step="1" value="1" inputmode="numeric"></label>
+          </div>
+        </div>
+        <div class="anm-block">
+          <h3 data-i18n="vb.details">2 · Deine Angaben</h3>
+          <div class="vb-fields">
+            <label><span data-i18n="vb.name">Vor- und Nachname</span><input id="vb-name" autocomplete="name" required maxlength="120"></label>
+            <label><span data-i18n="vb.email">E-Mail</span><input id="vb-email" type="email" autocomplete="email" required maxlength="190"></label>
+            <label><span data-i18n="vb.phone">Telefon</span><input id="vb-phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+          </div>
+        </div>
+        <div class="anm-block">
+          <h3 data-i18n="vb.consent">3 · Einverständnis</h3>
+          <p data-i18n="vb.cancellation">Verbindliche Anmeldung. Bei Absage mehr als 48 Stunden vor Beginn erstatten wir 50 %. Bei späterer Absage oder Nichterscheinen gibt es keine Rückerstattung.</p>
+          <label class="vb-check"><input id="vb-terms" type="checkbox" required><span data-i18n="vb.terms">Ich akzeptiere die <a href="agb.html" target="_blank" rel="noopener">AGB</a>.</span></label>
+          <label class="vb-check"><input id="vb-privacy" type="checkbox" required><span data-i18n="vb.privacy">Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.</span></label>
+        </div>
+        <p class="anm-sum"><strong data-i18n="vb.total">Total</strong><strong id="vb-total">CHF 94.–</strong></p>
+        <button class="btn btn-rose" id="vb-submit" type="submit" disabled>Kostenpflichtig buchen →</button>
+        <p class="vb-error" id="vb-error" role="alert"></p>
+      </form>
+      <p id="vb-contact" class="hidden"><a href="mailto:hello@lovecreative.ch">hello@lovecreative.ch</a></p>
+    </div>
+  </div>
+</section>
+<section aria-label="LOVE Creative Café Adresse">
+  <div class="wrap" style="max-width:640px">
+    <div class="addr-card reveal">
+      <p class="lbl">LOVE Creative Café</p>
+      <p class="big">Seestrasse 287B</p>
+      <p class="big">8804 Au ZH</p>
+      <p data-i18n="vb.lake">Am Zürichsee</p>
+      <img src="assets/logo/logo-love.svg" alt="" width="72" height="72" style="margin:1rem auto 0">
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="assets/logo/logo-love.svg" alt="LOVE Creative Café Logo" width="74" height="74" loading="lazy">
+        <p>Made for moments that matter.</p>
+        <p style="margin-top:.7rem;font-size:.85rem" data-i18n="ft.social">Instagram · TikTok · Pinterest — Profile folgen</p>
+      </div>
+      <div>
+        <h4 data-i18n="ft.worlds">Entdecken</h4>
+        <ul>
+          <li><a href="walkin.html" data-i18n="ft.keramik">Keramik &amp; Preise</a></li>
+          <li><a href="events.html" data-i18n="ft.events">Events</a></li>
+          <li><a href="teamevents.html" data-i18n="ft.firmen">Team- &amp; Firmenevents</a></li>
+          <li><a href="shop.html" data-i18n="ft.shop">Shop</a></li>
+          <li><a href="geschenk.html" data-i18n="ft.gift">Erlebnis verschenken</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="ft.visit">Besuch uns</h4>
+        <ul>
+          <li>Seestrasse 287B, 8804 Au ZH</li>
+          <li><a href="mailto:hello@lovecreative.ch">hello@lovecreative.ch</a></li>
+          <li data-i18n="ft.hours">Mi 14–20 · Fr 15–20 · Sa 13–19 · So 13–18</li>
+          <li><a href="reservieren.html" data-i18n="ft.res">Tisch reservieren</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="ft.legal">Rechtliches</h4>
+        <ul>
+          <li><a href="agb.html">AGB</a></li>
+          <li><a href="datenschutz.html" data-i18n="ft.privacy">Datenschutz</a></li>
+          <li><a href="impressum.html" data-i18n="ft.imprint">Impressum</a></li>
+          <li><a href="leistungen.html" data-i18n="ft.services">Angebot &amp; Leistungen</a></li>
+          <li style="margin-top:.5rem"><a href="host.html">Host</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© <span id="year">2026</span> LOVE Creative GmbH, Wädenswil ZH</p>
+      <div class="lang-switch" role="group" aria-label="Sprache / Language">
+        <button class="lang-btn" data-lang="de" aria-pressed="true">DE</button>
+        <button class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/love-data.js?v=6715bef4"></script>
+<script src="assets/js/love-site.js?v=vision-booking-20261215"></script>
+<script src="assets/js/love-cloud.js?v=68e002bf"></script>
+<script src="assets/js/love-account.js?v=d3e7e9a8"></script>
+<script src="assets/js/love-pay.js?v=952827f5"></script>
+<script src="assets/js/love-widget.js?v=4d607ed9"></script>
+<script>
+(() => {
+  'use strict';
+  const EVENT = 'pilates-vision-board-2027', PAGE = 'pilates-vision-booking.html', DAY = '2027-01-09', TIME = '10:00', PRICE = 94;
+  const START = Date.parse('2027-01-09T10:00:00+01:00'), STORE = 'love-event-checkout-' + EVENT;
+  const PAID = true;
+  const $ = id => document.getElementById('vb-' + id);
+  const labels = {
+    loading:['Buchung wird geladen …','Loading booking …'],
+    payment:['Bezahle sicher online per TWINT oder Karte (Payrexx).','Pay securely online by TWINT or card (Payrexx).'],
+    inquiry:['Wir bestätigen deine Anfrage separat per E-Mail. Keine Online-Zahlung.','We’ll confirm your request separately by e-mail. No online payment.'],
+    closed:['Die Online-Buchung ist geschlossen.','Online booking is closed.'],
+    unavailable:['Online-Buchung ist gerade nicht verfügbar. Schreib uns gerne.','Online booking is unavailable right now. Please e-mail us.'],
+    pay:['Kostenpflichtig buchen →','Book with payment →'], send:['Buchung anfragen','Request booking'],
+    failed:['Die Zahlung wurde nicht bestätigt. Schreib uns, wenn du Hilfe mit deiner Buchung brauchst.','Payment was not confirmed. Please e-mail us if you need help with your booking.'],
+    checking:['Wir prüfen deine Zahlung …','We’re checking your payment …'],
+    refund:['Deine Zahlung ist eingegangen, aber wir konnten keinen Platz bestätigen. Wir erstatten dir den Betrag.','Your payment went through, but we couldn’t confirm a place. We’ll refund the payment.'],
+    pending:['Wir konnten deine Zahlung noch nicht bestätigen. Bitte nicht doppelt buchen.','We haven’t confirmed your payment yet. Please don’t book twice.'],
+    confirmed:['Danke, deine Buchung ist bestätigt! Referenz: ','Thank you, your booking is confirmed! Reference: '],
+    received:['Danke, deine Anfrage ist eingegangen. Referenz: ','Thank you, your request was received. Reference: '],
+    requestError:['Die Buchung konnte nicht bestätigt werden. Bitte schreib uns, bevor du es erneut versuchst.','We couldn’t confirm the booking. Please e-mail us before trying again.'],
+    full:['Nicht mehr genügend Plätze frei.','Not enough places remain.']
+  };
+  const str = k => labels[k][LoveSite.lang() === 'en' ? 1 : 0];
+  const refPattern = /^B-[A-F0-9]{20}$/;
+  const tokenPattern = /^[a-f0-9]{64}$/;
+  let state = 'loading', stateRef = '', limit = 0, busy = false, frozen = false, error = '';
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch {}
+  const makeId = () => 'B-' + Array.from(crypto.getRandomValues(new Uint8Array(10)),
+    b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const money = n => 'CHF ' + n.toFixed(2);
+  const render = () => {
+    $('status').textContent = str(state) + stateRef;
+    const shown = state === 'payment' || state === 'inquiry';
+    $('form').classList.toggle('hidden', !shown);
+    $('contact').classList.toggle('hidden', !['closed','unavailable','pending','failed','refund'].includes(state) && !frozen);
+    $('submit').textContent = str(PAID ? 'pay' : 'send');
+    $('submit').disabled = !shown || busy || frozen;
+    $('error').textContent = error ? str(error) : '';
+    $('total').textContent = money(PRICE * Math.max(0, Number($('persons').value) || 0));
+  };
+  const set = (s, ref = '') => { state = s; stateRef = ref; render(); };
+  async function init() {
+    if (Date.now() >= START) { set('closed'); return; }
+    if (!PAID) { set('inquiry'); return; }
+    try {
+      const r = await LoveCloud.call('event_info&id=' + EVENT);
+      const e = r?.event;
+      if (!r?.ok || e?.id !== EVENT || e.date !== DAY || e.time_start !== TIME ||
+          e.price_cents !== PRICE * 100 || e.page !== PAGE || e.time_end !== '14:00' || e.capacity !== 8 || e.shared_capacity !== 15) { set('unavailable'); return; }
+      limit = Math.min(Number(e.max_per_booking), Number(r.remaining));
+      if (!r.open || !Number.isInteger(limit) || limit < 1) { set('closed'); return; }
+      $('persons').max = String(limit);
+      if (Number($('persons').value) > limit) $('persons').value = String(limit);
+      set('payment');
+    } catch { set('unavailable'); }
+  }
+  async function statusFromReturn() {
+    const search = new URLSearchParams(location.search);
+    const paid = search.get('paid'), failed = search.get('payfail');
+    if (!PAID || (!paid && !failed)) return false;
+    const ref = paid || failed;
+    if (failed || !refPattern.test(ref) || saved?.ref !== ref || !tokenPattern.test(saved.token)) {
+      set(failed ? 'failed' : 'pending'); return true;
+    }
+    set('checking');
+    for (let i = 0; i < 6; i++) {
+      try {
+        const s = await LoveCloud.call('event_booking_status', { code:ref, checkout_token:saved.token });
+        if (s?.ok && s.id === ref && s.refund_required === true) { set('refund'); return true; }
+        if (s?.ok && s.id === ref && s.paid === true) {
+          set('confirmed', ref); return true;
+        }
+      } catch {}
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+    set('pending'); return true;
+  }
+  $('persons').addEventListener('input', render);
+  document.addEventListener('love:lang', render);
+  $('form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (busy || frozen || !['payment','inquiry'].includes(state) || Date.now() >= START) return;
+    const persons = Number($('persons').value);
+    if (!Number.isSafeInteger(persons) || persons < 1 || (PAID && persons > limit) ||
+        !$('form').reportValidity()) return;
+    const data = { id:makeId(), name:$('name').value.trim(), email:$('email').value.trim(),
+      phone:$('phone').value.trim(), persons, lang:LoveSite.lang(),
+      terms:$('terms').checked, privacy:$('privacy').checked };
+    if (!data.name || !data.phone) return;
+    busy = true; error = ''; render();
+    try {
+      const hold = await LoveCloud.call('event_booking_add', { ...data, event:EVENT });
+      if (hold?.error === 'full') { error = 'full'; return; }
+      if (!hold?.ok || hold.id !== data.id || hold.amount !== PRICE * persons ||
+          !tokenPattern.test(hold.checkout_token)) throw Error('hold');
+      saved = { ref:hold.id, token:hold.checkout_token };
+      try { sessionStorage.setItem(STORE, JSON.stringify(saved)); } catch {}
+      const p = await LoveCloud.call('event_gateway_create', { code:saved.ref, checkout_token:saved.token });
+      if (!p?.ok || typeof p.link !== 'string') throw Error('gateway');
+      const url = new URL(p.link);
+      if (url.protocol !== 'https:' || !/(^|\.)payrexx\.com$/i.test(url.hostname)) throw Error('url');
+      frozen = true;
+      location.assign(url.href);
+    } catch { error = 'requestError'; frozen = true; }
+    finally { busy = false; render(); }
+  });
+  render();
+  statusFromReturn().then(handled => { if (!handled) init(); });
+})();
+</script>
+</body>
+</html>
