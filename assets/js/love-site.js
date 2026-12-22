@@ -193,6 +193,8 @@ document.querySelectorAll('header.site .sub').forEach(menu => {
       item.appendChild(link);
     }
     menu.prepend(item);
+    const pilates = links.find(a => /(?:^|\/)pilates-paint\.html(?:[?#]|$)/.test(a.getAttribute('href') || ''))?.closest('li');
+    if (pilates?.parentElement === menu) menu.prepend(pilates);
   }
   const movie = links.find(a => /(?:halloween|kino-keramik-bemalen)\.html(?:[?#]|$)/.test(a.getAttribute('href') || ''));
   if (!movie) return;
@@ -202,8 +204,6 @@ document.querySelectorAll('header.site .sub').forEach(menu => {
   movie.style.whiteSpace = 'normal';
   links.filter(a => /(?:^|\/)kinokeramik\.html(?:[?#]|$)/.test(a.getAttribute('href') || '')).forEach(a => a.closest('li')?.remove());
   const camp = menu.querySelector('[data-i18n="nav.camp"]')?.closest('li');
-  const pilates = Array.from(menu.querySelectorAll('a')).find(a => /(?:^|\/)pilates-paint\.html(?:[?#]|$)/.test(a.getAttribute('href') || ''))?.closest('li');
-  if (pilates) menu.appendChild(pilates);
   if (camp) menu.appendChild(camp);
 });
 
